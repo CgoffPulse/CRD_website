@@ -108,22 +108,22 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
       onClick={onClose}
     >
       <div
-        className="relative m-2 flex max-h-[95vh] w-full max-w-4xl animate-[fadeInScale_0.3s_ease-out] flex-col overflow-hidden border-2 border-black bg-white shadow-2xl sm:m-0 sm:max-h-[90vh] sm:border-4 md:max-h-[95vh] md:max-w-6xl lg:max-w-7xl"
+        className="relative m-2 flex max-h-[95vh] w-full max-w-4xl animate-[fadeInScale_0.3s_ease-out] flex-col overflow-hidden border-2 border-teal-600 bg-teal-900 shadow-2xl sm:m-0 sm:max-h-[90vh] sm:border-4 md:max-h-[95vh] md:max-w-6xl lg:max-w-7xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Corner accents with red and navy */}
-        <div className="absolute top-0 left-0 z-10 h-6 w-6 border-black border-t-4 border-l-4 transition-colors duration-300 hover:border-brand-red-700" />
-        <div className="absolute top-0 right-0 z-10 h-6 w-6 border-black border-t-4 border-r-4 transition-colors duration-300 hover:border-navy-700" />
-        <div className="absolute bottom-0 left-0 z-10 h-6 w-6 border-black border-b-4 border-l-4 transition-colors duration-300 hover:border-navy-700" />
-        <div className="absolute right-0 bottom-0 z-10 h-6 w-6 border-black border-r-4 border-b-4 transition-colors duration-300 hover:border-brand-red-700" />
+        <div className="absolute top-0 left-0 z-10 h-6 w-6 border-teal-600 border-t-4 border-l-4 transition-colors duration-300 hover:border-brand-red-500" />
+        <div className="absolute top-0 right-0 z-10 h-6 w-6 border-teal-600 border-t-4 border-r-4 transition-colors duration-300 hover:border-navy-700" />
+        <div className="absolute bottom-0 left-0 z-10 h-6 w-6 border-teal-600 border-b-4 border-l-4 transition-colors duration-300 hover:border-navy-700" />
+        <div className="absolute right-0 bottom-0 z-10 h-6 w-6 border-teal-600 border-r-4 border-b-4 transition-colors duration-300 hover:border-brand-red-500" />
         {/* Red and navy accent lines */}
-        <div className="absolute top-0 right-0 left-0 z-10 h-1 bg-brand-red-700 opacity-15" />
-        <div className="absolute right-0 bottom-0 left-0 z-10 h-1 bg-navy-700 opacity-15" />
+        <div className="absolute top-0 right-0 left-0 z-10 h-0.5 bg-brand-red-500 opacity-30" />
+        <div className="absolute right-0 bottom-0 left-0 z-10 h-1 bg-navy-700 opacity-30" />
 
         {/* Header with back button */}
-        <div className="relative z-10 flex items-center justify-between border-black border-b-4 bg-gray-50 p-6">
+        <div className="relative z-10 flex items-center justify-between border-teal-600 border-b-4 bg-teal-900 p-6">
           <button
-            className="flex cursor-pointer items-center gap-2 font-semibold text-black transition-colors hover:text-gray-700"
+            className="flex cursor-pointer items-center gap-2 font-semibold text-teal-50 transition-colors hover:text-white"
             onClick={onClose}
           >
             <svg
@@ -143,7 +143,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
           </button>
           <button
             aria-label="Close"
-            className="cursor-pointer text-gray-500 transition-colors hover:text-black"
+            className="cursor-pointer text-teal-100 transition-colors hover:text-white"
             onClick={onClose}
           >
             <svg
@@ -166,7 +166,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
         <div className="flex-1 overflow-y-auto">
           {/* Image Carousel */}
           {images.length > 0 && (
-            <div className="relative border-gray-200 border-b-2 bg-black">
+            <div className="relative border-teal-600 border-b-2 bg-teal-950">
               <div
                 className="relative aspect-[2/1] max-h-[300px] w-full cursor-pointer overflow-hidden md:aspect-[5/2] md:max-h-[350px]"
                 onClick={(e) => {
@@ -255,8 +255,8 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                       aria-label={`Go to image ${idx + 1}`}
                       className={`h-2 min-h-[8px] min-w-[8px] cursor-pointer rounded-full transition-all duration-200 sm:h-2.5 ${
                         idx === currentImageIndex
-                          ? "w-6 bg-white sm:w-8"
-                          : "w-2 bg-white/50 hover:bg-white/75 sm:w-2.5"
+                          ? "w-6 bg-teal-100 sm:w-8"
+                          : "w-2 bg-teal-100/50 hover:bg-teal-100/75 sm:w-2.5"
                       }`}
                       key={idx}
                       onClick={(e) => {
@@ -281,17 +281,17 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
           {/* Content */}
           <div className="p-6 md:p-8">
             <div className="mb-6 max-w-4xl md:max-w-7xl">
-              <h2 className="mb-3 font-bold text-4xl text-black md:text-5xl">
+              <h2 className="mb-3 font-bold text-4xl text-white md:text-5xl">
                 {listing.title}
               </h2>
-              <p className="mb-4 font-bold text-4xl text-black md:text-5xl">
+              <p className="mb-4 font-bold text-4xl text-white md:text-5xl">
                 {listing.price}
               </p>
-              <p className="mb-3 font-medium text-gray-700 text-xl">
+              <p className="mb-3 font-medium text-teal-50 text-xl">
                 {listing.location}
               </p>
               {listing.mlsNumber && (
-                <p className="text-gray-600 text-sm">
+                <p className="text-teal-100 text-sm">
                   MLS#: {listing.mlsNumber}
                 </p>
               )}
@@ -300,10 +300,10 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
             {/* Description */}
             {listing.description && (
               <div className="mb-8">
-                <h3 className="mb-6 font-bold text-2xl text-black md:text-3xl">
+                <h3 className="mb-6 font-bold text-2xl text-white md:text-3xl">
                   Description
                 </h3>
-                <p className="whitespace-pre-line text-gray-700 text-lg leading-relaxed md:text-xl">
+                <p className="whitespace-pre-line text-teal-100 text-lg leading-relaxed md:text-xl">
                   {listing.description}
                 </p>
               </div>
@@ -312,16 +312,16 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
             {/* Features */}
             {listing.bullets.length > 0 && (
               <div className="mb-8">
-                <h3 className="mb-6 font-bold text-2xl text-black md:text-3xl">
+                <h3 className="mb-6 font-bold text-2xl text-white md:text-3xl">
                   Features
                 </h3>
                 <ul className="space-y-2">
                   {listing.bullets.map((bullet, idx) => (
                     <li
-                      className="flex items-start gap-2 text-gray-700"
+                      className="flex items-start gap-2 text-teal-100"
                       key={idx}
                     >
-                      <span className="mt-1 font-semibold text-black">•</span>
+                      <span className="mt-1 font-semibold text-white">•</span>
                       <span>{bullet}</span>
                     </li>
                   ))}
@@ -332,8 +332,8 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
             {/* Facts & Features */}
             {listing.propertyDetails &&
               Object.keys(listing.propertyDetails).length > 0 && (
-                <div className="mb-6 border-gray-200 border-t-2 pt-6 sm:mb-8 sm:pt-8">
-                  <h3 className="mb-6 font-bold text-2xl text-black sm:mb-8 sm:text-3xl md:text-4xl">
+                <div className="mb-6 border-teal-600 border-t-2 pt-6 sm:mb-8 sm:pt-8">
+                  <h3 className="mb-6 font-bold text-2xl text-white sm:mb-8 sm:text-3xl md:text-4xl">
                     Facts & Features
                   </h3>
 
@@ -341,68 +341,68 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Interior */}
                     {listing.propertyDetails?.interior && (
                       <div>
-                        <h4 className="mb-4 font-bold text-black text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
                           Interior
                         </h4>
                         <div className="space-y-3">
                           {listing.propertyDetails.interior?.heating && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Heating
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {listing.propertyDetails.interior.heating}
                               </span>
                             </div>
                           )}
                           {listing.propertyDetails.interior?.cooling && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Cooling
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {listing.propertyDetails.interior.cooling}
                               </span>
                             </div>
                           )}
                           {listing.propertyDetails.interior?.appliances && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Appliances
                               </span>
-                              <span className="max-w-[60%] text-right text-black">
+                              <span className="max-w-[60%] text-right text-white">
                                 {listing.propertyDetails.interior.appliances}
                               </span>
                             </div>
                           )}
                           {listing.propertyDetails.interior?.flooring && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Flooring
                               </span>
-                              <span className="max-w-[60%] text-right text-black">
+                              <span className="max-w-[60%] text-right text-white">
                                 {listing.propertyDetails.interior.flooring}
                               </span>
                             </div>
                           )}
                           {listing.propertyDetails.interior?.hasBasement !==
                             undefined && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Has basement
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {listing.propertyDetails.interior.hasBasement}
                               </span>
                             </div>
                           )}
                           {listing.propertyDetails.interior
                             ?.totalInteriorLivableArea && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Total interior livable area
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {
                                   listing.propertyDetails.interior
                                     .totalInteriorLivableArea
@@ -412,11 +412,11 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                           )}
                           {listing.propertyDetails.interior
                             ?.totalStructureArea && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Total structure area
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {
                                   listing.propertyDetails.interior
                                     .totalStructureArea
@@ -431,7 +431,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Property */}
                     {listing.propertyDetails?.property && (
                       <div>
-                        <h4 className="mb-4 font-bold text-black text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
                           Property
                         </h4>
                         <div className="space-y-3">
@@ -439,11 +439,11 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                             <>
                               {listing.propertyDetails.property.parking
                                 ?.totalSpaces && (
-                                <div className="flex justify-between border-gray-100 border-b pb-2">
-                                  <span className="font-medium text-gray-600">
+                                <div className="flex justify-between border-teal-600 border-b pb-2">
+                                  <span className="font-medium text-teal-300">
                                     Total parking spaces
                                   </span>
-                                  <span className="text-black">
+                                  <span className="text-white">
                                     {
                                       listing.propertyDetails.property.parking
                                         .totalSpaces
@@ -453,11 +453,11 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                               )}
                               {listing.propertyDetails.property.parking
                                 ?.parkingFeatures && (
-                                <div className="flex justify-between border-gray-100 border-b pb-2">
-                                  <span className="font-medium text-gray-600">
+                                <div className="flex justify-between border-teal-600 border-b pb-2">
+                                  <span className="font-medium text-teal-300">
                                     Parking features
                                   </span>
-                                  <span className="text-black">
+                                  <span className="text-white">
                                     {
                                       listing.propertyDetails.property.parking
                                         .parkingFeatures
@@ -467,11 +467,11 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                               )}
                               {listing.propertyDetails.property.parking
                                 ?.coveredSpaces && (
-                                <div className="flex justify-between border-gray-100 border-b pb-2">
-                                  <span className="font-medium text-gray-600">
+                                <div className="flex justify-between border-teal-600 border-b pb-2">
+                                  <span className="font-medium text-teal-300">
                                     Covered spaces
                                   </span>
-                                  <span className="text-black">
+                                  <span className="text-white">
                                     {
                                       listing.propertyDetails.property.parking
                                         .coveredSpaces
@@ -482,32 +482,32 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                             </>
                           )}
                           {listing.propertyDetails.property?.levels && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Levels
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {listing.propertyDetails.property.levels}
                               </span>
                             </div>
                           )}
                           {listing.propertyDetails.property?.stories && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Stories
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {listing.propertyDetails.property.stories}
                               </span>
                             </div>
                           )}
                           {listing.propertyDetails.property
                             ?.exteriorFeatures && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Exterior features
                               </span>
-                              <span className="max-w-[60%] text-right text-black">
+                              <span className="max-w-[60%] text-right text-white">
                                 {
                                   listing.propertyDetails.property
                                     .exteriorFeatures
@@ -517,11 +517,11 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                           )}
                           {listing.propertyDetails.property?.fencing !==
                             undefined && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Fencing
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {listing.propertyDetails.property.fencing}
                               </span>
                             </div>
@@ -533,26 +533,26 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Lot */}
                     {listing.propertyDetails?.lot && (
                       <div>
-                        <h4 className="mb-4 font-bold text-black text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
                           Lot
                         </h4>
                         <div className="space-y-3">
                           {listing.propertyDetails.lot?.size && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Size
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {listing.propertyDetails.lot.size}
                               </span>
                             </div>
                           )}
                           {listing.propertyDetails.lot?.features && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Features
                               </span>
-                              <span className="max-w-[60%] text-right text-black">
+                              <span className="max-w-[60%] text-right text-white">
                                 {listing.propertyDetails.lot.features}
                               </span>
                             </div>
@@ -564,27 +564,27 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Details */}
                     {listing.propertyDetails?.details && (
                       <div>
-                        <h4 className="mb-4 font-bold text-black text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
                           Details
                         </h4>
                         <div className="space-y-3">
                           {listing.propertyDetails.details?.parcelNumber && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Parcel number
                               </span>
-                              <span className="font-mono text-black text-sm">
+                              <span className="font-mono text-white text-sm">
                                 {listing.propertyDetails.details.parcelNumber}
                               </span>
                             </div>
                           )}
                           {listing.propertyDetails.details
                             ?.specialConditions !== undefined && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Special conditions
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {
                                   listing.propertyDetails.details
                                     .specialConditions
@@ -599,22 +599,22 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Construction */}
                     {listing.propertyDetails?.construction && (
                       <div>
-                        <h4 className="mb-4 font-bold text-black text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
                           Construction
                         </h4>
                         <div className="space-y-3">
                           <div>
-                            <h5 className="mb-2 font-semibold text-gray-700 text-sm">
+                            <h5 className="mb-2 font-semibold text-teal-100 text-sm">
                               Type & Style
                             </h5>
                             <div className="ml-4 space-y-2">
                               {listing.propertyDetails.construction
                                 ?.homeType && (
-                                <div className="flex justify-between border-gray-100 border-b pb-2">
-                                  <span className="font-medium text-gray-600">
+                                <div className="flex justify-between border-teal-600 border-b pb-2">
+                                  <span className="font-medium text-teal-300">
                                     Home type
                                   </span>
-                                  <span className="text-black">
+                                  <span className="text-white">
                                     {
                                       listing.propertyDetails.construction
                                         .homeType
@@ -624,11 +624,11 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                               )}
                               {listing.propertyDetails.construction
                                 ?.propertySubtype && (
-                                <div className="flex justify-between border-gray-100 border-b pb-2">
-                                  <span className="font-medium text-gray-600">
+                                <div className="flex justify-between border-teal-600 border-b pb-2">
+                                  <span className="font-medium text-teal-300">
                                     Property subtype
                                   </span>
-                                  <span className="max-w-[60%] text-right text-black">
+                                  <span className="max-w-[60%] text-right text-white">
                                     {
                                       listing.propertyDetails.construction
                                         .propertySubtype
@@ -639,17 +639,17 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                             </div>
                           </div>
                           <div>
-                            <h5 className="mb-2 font-semibold text-gray-700 text-sm">
+                            <h5 className="mb-2 font-semibold text-teal-100 text-sm">
                               Materials
                             </h5>
                             <div className="ml-4 space-y-2">
                               {listing.propertyDetails.construction
                                 ?.materials && (
-                                <div className="flex justify-between border-gray-100 border-b pb-2">
-                                  <span className="font-medium text-gray-600">
+                                <div className="flex justify-between border-teal-600 border-b pb-2">
+                                  <span className="font-medium text-teal-300">
                                     Materials
                                   </span>
-                                  <span className="max-w-[60%] text-right text-black">
+                                  <span className="max-w-[60%] text-right text-white">
                                     {
                                       listing.propertyDetails.construction
                                         .materials
@@ -659,11 +659,11 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                               )}
                               {listing.propertyDetails.construction
                                 ?.foundation && (
-                                <div className="flex justify-between border-gray-100 border-b pb-2">
-                                  <span className="font-medium text-gray-600">
+                                <div className="flex justify-between border-teal-600 border-b pb-2">
+                                  <span className="font-medium text-teal-300">
                                     Foundation
                                   </span>
-                                  <span className="text-black">
+                                  <span className="text-white">
                                     {
                                       listing.propertyDetails.construction
                                         .foundation
@@ -672,11 +672,11 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                                 </div>
                               )}
                               {listing.propertyDetails.construction?.roof && (
-                                <div className="flex justify-between border-gray-100 border-b pb-2">
-                                  <span className="font-medium text-gray-600">
+                                <div className="flex justify-between border-teal-600 border-b pb-2">
+                                  <span className="font-medium text-teal-300">
                                     Roof
                                   </span>
-                                  <span className="text-black">
+                                  <span className="text-white">
                                     {listing.propertyDetails.construction.roof}
                                   </span>
                                 </div>
@@ -684,17 +684,17 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                             </div>
                           </div>
                           <div>
-                            <h5 className="mb-2 font-semibold text-gray-700 text-sm">
+                            <h5 className="mb-2 font-semibold text-teal-100 text-sm">
                               Condition
                             </h5>
                             <div className="ml-4 space-y-2">
                               {listing.propertyDetails.construction
                                 ?.newConstruction !== undefined && (
-                                <div className="flex justify-between border-gray-100 border-b pb-2">
-                                  <span className="font-medium text-gray-600">
+                                <div className="flex justify-between border-teal-600 border-b pb-2">
+                                  <span className="font-medium text-teal-300">
                                     New construction
                                   </span>
-                                  <span className="text-black">
+                                  <span className="text-white">
                                     {
                                       listing.propertyDetails.construction
                                         .newConstruction
@@ -704,11 +704,11 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                               )}
                               {listing.propertyDetails.construction
                                 ?.yearBuilt && (
-                                <div className="flex justify-between border-gray-100 border-b pb-2">
-                                  <span className="font-medium text-gray-600">
+                                <div className="flex justify-between border-teal-600 border-b pb-2">
+                                  <span className="font-medium text-teal-300">
                                     Year built
                                   </span>
-                                  <span className="text-black">
+                                  <span className="text-white">
                                     {
                                       listing.propertyDetails.construction
                                         .yearBuilt
@@ -725,36 +725,36 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Community & HOA */}
                     {listing.propertyDetails?.community && (
                       <div>
-                        <h4 className="mb-4 font-bold text-black text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
                           Community & HOA
                         </h4>
                         <div className="space-y-3">
                           {listing.propertyDetails.community?.features && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Features
                               </span>
-                              <span className="max-w-[60%] text-right text-black">
+                              <span className="max-w-[60%] text-right text-white">
                                 {listing.propertyDetails.community.features}
                               </span>
                             </div>
                           )}
                           {listing.propertyDetails.community?.security && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Security
                               </span>
-                              <span className="max-w-[60%] text-right text-black">
+                              <span className="max-w-[60%] text-right text-white">
                                 {listing.propertyDetails.community.security}
                               </span>
                             </div>
                           )}
                           {listing.propertyDetails.community?.subdivision && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Subdivision
                               </span>
-                              <span className="max-w-[60%] text-right text-black">
+                              <span className="max-w-[60%] text-right text-white">
                                 {listing.propertyDetails.community.subdivision}
                               </span>
                             </div>
@@ -766,16 +766,16 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Location */}
                     {listing.propertyDetails?.location && (
                       <div>
-                        <h4 className="mb-4 font-bold text-black text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
                           Location
                         </h4>
                         <div className="space-y-3">
                           {listing.propertyDetails.location?.region && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Region
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {listing.propertyDetails.location.region}
                               </span>
                             </div>
@@ -787,17 +787,17 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Financial & Listing Details */}
                     {listing.propertyDetails?.financial && (
                       <div>
-                        <h4 className="mb-4 font-bold text-black text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
                           Financial & Listing Details
                         </h4>
                         <div className="space-y-3">
                           {listing.propertyDetails.financial
                             ?.pricePerSquareFoot && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Price per square foot
                               </span>
-                              <span className="font-semibold text-black">
+                              <span className="font-semibold text-white">
                                 {
                                   listing.propertyDetails.financial
                                     .pricePerSquareFoot
@@ -807,11 +807,11 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                           )}
                           {listing.propertyDetails.financial
                             ?.annualTaxAmount && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Annual tax amount
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {
                                   listing.propertyDetails.financial
                                     .annualTaxAmount
@@ -820,11 +820,11 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                             </div>
                           )}
                           {listing.propertyDetails.financial?.dateOnMarket && (
-                            <div className="flex justify-between border-gray-100 border-b pb-2">
-                              <span className="font-medium text-gray-600">
+                            <div className="flex justify-between border-teal-600 border-b pb-2">
+                              <span className="font-medium text-teal-300">
                                 Date on market
                               </span>
-                              <span className="text-black">
+                              <span className="text-white">
                                 {listing.propertyDetails.financial.dateOnMarket}
                               </span>
                             </div>
@@ -838,19 +838,19 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
 
             {/* Contact Information */}
             {(listing.agents || listing.office) && (
-              <div className="border-gray-200 border-t-2 pt-6">
-                <h3 className="mb-6 font-bold text-2xl text-black md:text-3xl">
+              <div className="border-teal-600 border-t-2 pt-6">
+                <h3 className="mb-6 font-bold text-2xl text-white md:text-3xl">
                   Contact
                 </h3>
                 {listing.office && (
-                  <p className="mb-2 font-semibold text-gray-700">
+                  <p className="mb-2 font-semibold text-teal-50">
                     {listing.office}
                   </p>
                 )}
                 {listing.officePhone && (
-                  <p className="mb-4 text-gray-700">
+                  <p className="mb-4 text-teal-50">
                     <a
-                      className="text-gray-600 underline hover:text-black"
+                      className="text-white underline hover:text-white"
                       href={`tel:${listing.officePhone}`}
                     >
                       {listing.officePhone}
@@ -860,11 +860,11 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                 {listing.agents && listing.agents.length > 0 && (
                   <div className="space-y-2">
                     {listing.agents.map((agent, idx) => (
-                      <div className="text-gray-700" key={idx}>
+                      <div className="text-teal-50" key={idx}>
                         <p className="font-semibold">{agent.name}</p>
                         {agent.email && (
                           <a
-                            className="text-gray-600 underline hover:text-black"
+                            className="text-white underline hover:text-white"
                             href={`mailto:${agent.email}`}
                           >
                             {agent.email}
@@ -872,7 +872,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                         )}
                         {agent.phone && (
                           <a
-                            className="text-gray-600 underline hover:text-black"
+                            className="text-white underline hover:text-white"
                             href={`tel:${agent.phone}`}
                           >
                             {agent.phone}
@@ -899,7 +899,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
           {/* Close button */}
           <button
             aria-label="Close lightbox"
-            className="absolute top-4 right-4 z-30 flex min-h-[44px] min-w-[44px] items-center justify-center text-white transition-colors hover:text-gray-300"
+            className="absolute top-4 right-4 z-30 flex min-h-[44px] min-w-[44px] items-center justify-center text-white transition-colors hover:text-white"
             onClick={() => setIsLightboxOpen(false)}
           >
             <svg
@@ -1085,7 +1085,7 @@ export default function ResidentialListings({
   if (listings.length === 0) {
     return (
       <div className="py-12 text-center">
-        <p className="text-gray-600 text-lg">
+        <p className="text-teal-50 text-lg">
           No listings available at this time.
         </p>
       </div>
@@ -1097,19 +1097,19 @@ export default function ResidentialListings({
       <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
         {listings.map((listing) => (
           <button
-            className="group relative flex h-full cursor-pointer flex-col overflow-hidden border-2 border-black bg-white text-left shadow-lg transition-all duration-300 hover:shadow-2xl"
+            className="group relative flex h-full cursor-pointer flex-col overflow-hidden border-2 border-teal-600 bg-teal-800 text-left shadow-lg transition-all duration-300 hover:shadow-2xl"
             key={listing.id}
             onClick={(e) => handleListingClick(listing, e)}
           >
             {/* Corner accents with red and navy */}
-            <div className="absolute top-0 left-0 z-10 h-4 w-4 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-            <div className="absolute top-0 right-0 z-10 h-4 w-4 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-navy-700 group-hover:opacity-100" />
+            <div className="absolute top-0 left-0 z-10 h-4 w-4 border-teal-600 border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-500 group-hover:opacity-100" />
+            <div className="absolute top-0 right-0 z-10 h-4 w-4 border-teal-600 border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-navy-700 group-hover:opacity-100" />
             {/* Red and navy accent lines on hover */}
-            <div className="absolute top-0 right-0 left-0 z-10 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-30" />
+            <div className="absolute top-0 right-0 left-0 z-10 h-0.5 bg-brand-red-500 opacity-0 transition-opacity duration-300 group-hover:opacity-30" />
             <div className="absolute right-0 bottom-0 left-0 z-10 h-0.5 bg-navy-700 opacity-0 transition-opacity duration-300 group-hover:opacity-30" />
 
             {/* Cover Image */}
-            <div className="relative h-64 w-full overflow-hidden border-black border-b-2 bg-gray-200">
+            <div className="relative h-64 w-full overflow-hidden border-teal-600 border-b-2 bg-teal-700">
               {listing.imageSrc ? (
                 <Image
                   alt={listing.title}
@@ -1120,9 +1120,9 @@ export default function ResidentialListings({
                   src={listing.imageSrc}
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gray-200">
+                <div className="flex h-full w-full items-center justify-center bg-teal-700">
                   <svg
-                    className="h-16 w-16 text-gray-400"
+                    className="h-16 w-16 text-teal-500"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -1147,32 +1147,32 @@ export default function ResidentialListings({
             {/* Content */}
             <div className="relative z-10 flex flex-grow flex-col p-6 md:p-8">
               <div className="mb-6">
-                <h3 className="mb-4 font-bold text-black text-xl md:text-2xl">
+                <h3 className="mb-4 font-bold text-white text-xl md:text-2xl">
                   {listing.title}
                 </h3>
-                <div className="relative mb-4 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
-                  <div className="absolute inset-0 bg-gradient-to-r from-brand-red-700 to-navy-700 opacity-40" />
+                <div className="relative mb-4 h-0.5 w-24 overflow-hidden bg-teal-600 transition-all duration-300 group-hover:w-40">
+                  <div className="absolute inset-0 bg-gradient-to-r from-brand-red-500 to-navy-700 opacity-40" />
                 </div>
-                <p className="mb-4 font-bold text-2xl text-black md:text-3xl">
+                <p className="mb-4 font-bold text-2xl text-white md:text-3xl">
                   {listing.price}
                 </p>
-                <p className="border-black border-l-4 pl-4 font-medium text-gray-600 text-sm md:text-base">
+                <p className="border-teal-600 border-l-4 pl-4 font-medium text-teal-50 text-sm md:text-base">
                   {listing.location}
                 </p>
               </div>
               <ul className="mb-6 grow space-y-2">
                 {listing.bullets.map((bullet, idx) => (
                   <li
-                    className="flex items-start gap-2 text-gray-700 text-sm md:text-base"
+                    className="flex items-start gap-2 text-teal-50 text-sm md:text-base"
                     key={idx}
                   >
-                    <span className="font-semibold text-black">•</span>
+                    <span className="font-semibold text-white">•</span>
                     <span>{bullet}</span>
                   </li>
                 ))}
               </ul>
               <div className="mt-auto">
-                <span className="inline-flex items-center gap-2 font-semibold text-black text-sm uppercase tracking-wide transition-all group-hover:gap-3">
+                <span className="inline-flex items-center gap-2 font-semibold text-white text-sm uppercase tracking-wide transition-all group-hover:gap-3">
                   View Listing
                   <svg
                     className="h-4 w-4 transform transition-transform group-hover:translate-x-1"

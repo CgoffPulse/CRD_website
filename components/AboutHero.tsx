@@ -76,12 +76,12 @@ export default function AboutHero() {
 
     // Add event listeners for user interaction (mobile autoplay workaround)
     const events = ["touchstart", "touchend", "click", "scroll"];
-    events.forEach((event) => {
+    for (const event of events) {
       document.addEventListener(event, handleUserInteraction, {
         once: true,
         passive: true,
       });
-    });
+    }
 
     // Check if video is already loaded
     if (video.readyState >= 3) {
@@ -97,14 +97,14 @@ export default function AboutHero() {
       video.removeEventListener("canplay", handleCanPlay);
       video.removeEventListener("loadeddata", handleLoadedData);
       video.removeEventListener("error", handleError);
-      events.forEach((event) => {
+      for (const event of events) {
         document.removeEventListener(event, handleUserInteraction);
-      });
+      }
     };
   }, []);
 
   return (
-    <section className="relative flex min-h-[85vh] items-center justify-center overflow-hidden md:min-h-[100vh]">
+    <section className="relative flex min-h-[85vh] items-center justify-center overflow-hidden pt-16 md:min-h-[100vh] md:pt-20">
       {/* Fallback Background */}
       <div className="absolute inset-0 h-full w-full bg-gradient-to-br from-gray-900 via-gray-800 to-black" />
 
@@ -172,7 +172,7 @@ export default function AboutHero() {
         {showText && (
           <motion.div
             animate={{ opacity: 1 }}
-            className="container relative z-10 mx-auto max-w-6xl px-4 pt-16 pb-12 text-center sm:px-6 md:pt-20 md:pb-16"
+            className="container relative z-10 mx-auto max-w-5xl px-4 py-10 text-center sm:px-6 md:max-w-4xl md:px-8 md:py-12 lg:px-10 lg:py-16"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             transition={{ duration: 1, ease: [0.4, 0, 0.2, 1] }}
@@ -180,7 +180,7 @@ export default function AboutHero() {
             {/* White fully opaque background behind text */}
             <motion.div
               animate={{ opacity: 1 }}
-              className="absolute inset-0 -mx-4 border-2 border-black bg-white sm:-mx-6 md:inset-[1.5rem]"
+              className="absolute inset-0 border-2 border-black bg-gray-50"
               initial={{ opacity: 0 }}
               transition={{ duration: 1, ease: [0.4, 0, 0.2, 1] }}
             >
@@ -206,9 +206,7 @@ export default function AboutHero() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.5, delay: 0.3 }}
               >
-                <motion.div className="relative h-1 w-84 bg-black md:w-100">
-                  <div className="absolute inset-0 bg-brand-red-700 opacity-60" />
-                </motion.div>
+                <motion.div className="h-0.5 w-84 bg-[#C12E2E] md:w-100" />
               </motion.div>
               <motion.p
                 animate={{ opacity: 1, y: 0 }}
@@ -238,6 +236,7 @@ export default function AboutHero() {
                       });
                     }
                   }}
+                  type="button"
                 >
                   Learn More
                 </button>

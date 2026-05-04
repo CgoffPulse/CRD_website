@@ -17,7 +17,7 @@ function ServiceCard({
   mutedLine,
 }: ServiceCardProps) {
   return (
-    <div className="group relative flex h-full flex-col overflow-hidden border-2 border-black bg-white p-8 shadow-lg transition-all duration-300 hover:shadow-2xl md:p-10">
+    <div className="group relative flex h-full flex-col overflow-hidden border-2 border-black bg-gray-50 p-8 shadow-lg transition-all duration-300 hover:shadow-2xl md:p-10">
       {/* Hover effect background */}
       <div className="absolute inset-0 bg-black opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
 
@@ -31,13 +31,13 @@ function ServiceCard({
 
       <div className="relative z-10 flex h-full flex-col">
         {/* Service Title */}
-        <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-gray-800 md:text-3xl">
+        <h3 className="mb-6 text-center font-bold text-2xl text-black transition-colors duration-300 group-hover:text-gray-800 md:text-left md:text-3xl">
           {title}
         </h3>
 
         {/* Animated underline */}
-        <div className="mb-6">
-          <AnimatedUnderline width="w-16" delay={100} />
+        <div className="mb-6 flex justify-center md:justify-start">
+          <AnimatedUnderline delay={100} width="w-52" />
         </div>
 
         {/* Paragraph */}
@@ -146,7 +146,7 @@ export default function WorkWithCRD() {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-gray-50 to-white py-24">
+    <section className="relative overflow-hidden bg-gradient-to-b from-gray-50 to-gray-50 py-24">
       {/* Decorative background pattern */}
       <div className="absolute inset-0 opacity-[0.02]">
         <div
@@ -175,7 +175,7 @@ export default function WorkWithCRD() {
 
         {/* Animated underline */}
         <div className="mb-8">
-          <AnimatedUnderline width="w-52" />
+          <AnimatedUnderline width="w-full max-w-5xl" />
         </div>
 
         {/* Subheadline */}

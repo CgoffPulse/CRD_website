@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,6 +8,8 @@ import { useEffect, useState } from "react";
 
 export default function CommercialHero() {
   const pathname = usePathname();
+  const prefersReducedMotion = useReducedMotion();
+  const reduceMotion = prefersReducedMotion === true;
   const [imageLoaded, setImageLoaded] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -15,7 +17,7 @@ export default function CommercialHero() {
     setIsVisible(false);
     const timer = setTimeout(() => {
       setIsVisible(true);
-    }, 50);
+    }, 10);
     return () => clearTimeout(timer);
   }, []);
 
@@ -23,20 +25,20 @@ export default function CommercialHero() {
     // Simulate image load completion
     const timer = setTimeout(() => {
       setImageLoaded(true);
-    }, 100);
+    }, 30);
 
     return () => clearTimeout(timer);
   }, []);
 
   return (
-    <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden">
+    <section className="relative flex min-h-[70svh] w-full items-center justify-center overflow-hidden pt-36 md:min-h-[82svh] md:pt-44">
       {/* Background Image - extends behind header */}
       <motion.div
         animate={isVisible ? { opacity: 1 } : { opacity: 0 }}
         className="absolute top-0 right-0 bottom-0 left-0 z-0 h-full w-full"
         initial={{ opacity: 0 }}
         key={`${pathname}-bg`}
-        transition={{ duration: 1.2, ease: [0.4, 0, 0.2, 1] }}
+        transition={{ duration: 0.55, ease: [0.4, 0, 0.2, 1] }}
       >
         <motion.div
           animate={
@@ -47,7 +49,7 @@ export default function CommercialHero() {
           className="absolute inset-0 h-full w-full"
           initial={{ opacity: 0, scale: 1.1, rotate: 2 }}
           key={`${pathname}-image`}
-          transition={{ duration: 2, ease: [0.4, 0, 0.2, 1] }}
+          transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
         >
           <div className="relative h-full w-full">
             <Image
@@ -68,7 +70,7 @@ export default function CommercialHero() {
           className="absolute inset-0 bg-black/40"
           initial={{ opacity: 0 }}
           key={`${pathname}-overlay`}
-          transition={{ duration: 1.5, delay: 0.3 }}
+          transition={{ duration: 0.45, delay: 0.05 }}
         />
         {/* Animated border sweep effect */}
         <motion.div
@@ -81,17 +83,17 @@ export default function CommercialHero() {
           initial={{ clipPath: "inset(0 0 0 100%)" }}
           key={`${pathname}-border`}
           style={{ opacity: 0.3 }}
-          transition={{ duration: 1.5, delay: 0.5, ease: [0.4, 0, 0.2, 1] }}
+          transition={{ duration: 0.55, delay: 0.1, ease: [0.4, 0, 0.2, 1] }}
         />
       </motion.div>
 
       {/* Overlaid Content - starts below header */}
       <motion.div
         animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-        className="container relative z-10 mx-auto max-w-6xl px-4 pt-24 pb-20 text-center sm:px-6 md:pt-20 md:pb-16"
+        className="container relative z-10 mx-auto max-w-5xl px-4 py-8 text-center sm:px-6 md:px-8 md:py-12 lg:px-10 lg:py-16"
         initial={{ opacity: 0, y: 50 }}
         key={`${pathname}-content`}
-        transition={{ duration: 1, delay: 0.6, ease: [0.4, 0, 0.2, 1] }}
+        transition={{ duration: 0.45, delay: 0.15, ease: [0.4, 0, 0.2, 1] }}
       >
         {/* White fully opaque background behind text - slides in from right - hidden on mobile */}
         <motion.div
@@ -100,11 +102,11 @@ export default function CommercialHero() {
               ? { opacity: 1, x: 0, rotateY: 0 }
               : { opacity: 0, x: 100, rotateY: 15 }
           }
-          className="absolute z-[1] hidden border-2 border-black bg-white md:inset-[1rem] md:block"
+          className="absolute inset-0 z-1 hidden border-2 border-black bg-gray-50 md:block"
           initial={{ opacity: 0, x: 100, rotateY: 15 }}
           key={`${pathname}-white-bg`}
           style={{ transformPerspective: 1000 }}
-          transition={{ duration: 1, delay: 0.8, ease: [0.4, 0, 0.2, 1] }}
+          transition={{ duration: 0.4, delay: 0.22, ease: [0.4, 0, 0.2, 1] }}
         >
           {/* Corner accents */}
           <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2" />
@@ -118,7 +120,7 @@ export default function CommercialHero() {
             className="mb-4 px-2 font-bold font-display text-3xl text-white leading-tight md:mb-3 md:text-3xl md:text-black lg:mb-4 lg:text-4xl"
             initial={{ opacity: 0 }}
             key={`${pathname}-heading`}
-            transition={{ duration: 0.8, delay: 1.3 }}
+            transition={{ duration: 0.35, delay: 0.3 }}
           >
             {/* Mobile: 3 lines */}
             <motion.span
@@ -130,7 +132,7 @@ export default function CommercialHero() {
               className="inline-block md:hidden"
               initial={{ opacity: 0, x: -100, rotateX: 90 }}
               key={`${pathname}-span1`}
-              transition={{ duration: 0.8, delay: 1.3, ease: "backOut" }}
+              transition={{ duration: 0.35, delay: 0.3, ease: "backOut" }}
             >
               Commercial
             </motion.span>
@@ -144,7 +146,7 @@ export default function CommercialHero() {
               className="inline-block md:hidden"
               initial={{ opacity: 0, x: 100, rotateX: -90 }}
               key={`${pathname}-span2`}
-              transition={{ duration: 0.8, delay: 1.4, ease: "backOut" }}
+              transition={{ duration: 0.35, delay: 0.34, ease: "backOut" }}
             >
               Real Estate
             </motion.span>
@@ -158,7 +160,7 @@ export default function CommercialHero() {
               className="inline-block md:hidden"
               initial={{ opacity: 0, x: -100, rotateX: 90 }}
               key={`${pathname}-span3`}
-              transition={{ duration: 0.8, delay: 1.5, ease: "backOut" }}
+              transition={{ duration: 0.35, delay: 0.38, ease: "backOut" }}
             >
               in NWA
             </motion.span>
@@ -172,7 +174,7 @@ export default function CommercialHero() {
               className="hidden md:inline-block"
               initial={{ opacity: 0, x: -100, rotateX: 90 }}
               key={`${pathname}-span4`}
-              transition={{ duration: 0.8, delay: 1.3, ease: "backOut" }}
+              transition={{ duration: 0.35, delay: 0.3, ease: "backOut" }}
             >
               Commercial Real Estate
             </motion.span>
@@ -186,7 +188,7 @@ export default function CommercialHero() {
               className="hidden md:inline-block"
               initial={{ opacity: 0, x: 100, rotateX: -90 }}
               key={`${pathname}-span5`}
-              transition={{ duration: 0.8, delay: 1.5, ease: "backOut" }}
+              transition={{ duration: 0.35, delay: 0.38, ease: "backOut" }}
             >
               in Northwest Arkansas
             </motion.span>
@@ -195,13 +197,21 @@ export default function CommercialHero() {
           <motion.p
             animate={
               isVisible
-                ? { opacity: 1, scale: 1, filter: "blur(0px)" }
-                : { opacity: 0, scale: 0.8, filter: "blur(10px)" }
+                ? reduceMotion
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 1, scale: 1, filter: "blur(0px)" }
+                : reduceMotion
+                  ? { opacity: 0, y: 12 }
+                  : { opacity: 0, scale: 0.8, filter: "blur(8px)" }
             }
             className="mx-auto mb-6 max-w-5xl px-2 text-base text-white leading-relaxed md:mb-4 md:text-black md:text-lg lg:mb-6 lg:text-xl"
-            initial={{ opacity: 0, scale: 0.8, filter: "blur(10px)" }}
+            initial={
+              reduceMotion
+                ? { opacity: 0, y: 12 }
+                : { opacity: 0, scale: 0.8, filter: "blur(8px)" }
+            }
             key={`${pathname}-paragraph`}
-            transition={{ duration: 0.8, delay: 1.7, ease: [0.4, 0, 0.2, 1] }}
+            transition={{ duration: 0.4, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
           >
             Strategic guidance for buying, leasing, and selling commercial
             property across Northwest Arkansas.
@@ -212,7 +222,7 @@ export default function CommercialHero() {
             className="flex flex-col justify-center gap-3 px-2 sm:flex-row sm:gap-4"
             initial={{ opacity: 0 }}
             key={`${pathname}-buttons-container`}
-            transition={{ duration: 0.6, delay: 1.9 }}
+            transition={{ duration: 0.3, delay: 0.58 }}
           >
             <motion.div
               animate={
@@ -222,10 +232,10 @@ export default function CommercialHero() {
               }
               initial={{ opacity: 0, x: -80, scale: 0.5 }}
               key={`${pathname}-button1`}
-              transition={{ duration: 0.6, delay: 1.9, ease: "backOut" }}
+              transition={{ duration: 0.35, delay: 0.58, ease: "backOut" }}
             >
               <Link
-                className="inline-flex min-h-[44px] items-center justify-center rounded-none border-2 border-white bg-transparent px-5 py-2.5 font-copperplate-medium font-semibold text-white text-xs transition-all duration-300 hover:scale-105 hover:bg-white hover:text-black sm:px-6 sm:py-3 sm:text-sm md:border-black md:px-8 md:text-black md:hover:bg-black md:hover:text-white"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-none border-2 border-white bg-transparent px-5 py-2.5 font-copperplate-medium font-semibold text-white text-xs transition-all duration-300 hover:scale-105 hover:bg-gray-50 hover:text-black sm:px-6 sm:py-3 sm:text-sm md:border-black md:px-8 md:text-black md:hover:bg-black md:hover:text-white"
                 href="#buy-listings"
                 onClick={(e) => {
                   e.preventDefault();
@@ -239,16 +249,16 @@ export default function CommercialHero() {
                 }}
                 prefetch={false}
               >
-                View For Sale
+                for sale
               </Link>
             </motion.div>
             <motion.div
               animate={{ opacity: 1, x: 0, scale: 1 }}
               initial={{ opacity: 0, x: -40, scale: 0.5 }}
-              transition={{ duration: 0.6, delay: 2.0, ease: "backOut" }}
+              transition={{ duration: 0.35, delay: 0.63, ease: "backOut" }}
             >
               <Link
-                className="inline-flex min-h-[44px] items-center justify-center rounded-none border-2 border-white bg-transparent px-5 py-2.5 font-copperplate-medium font-semibold text-white text-xs transition-all duration-300 hover:scale-105 hover:bg-white hover:text-black sm:px-6 sm:py-3 sm:text-sm md:border-black md:px-8 md:text-black md:hover:bg-black md:hover:text-white"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-none border-2 border-white bg-transparent px-5 py-2.5 font-copperplate-medium font-semibold text-white text-xs transition-all duration-300 hover:scale-105 hover:bg-gray-50 hover:text-black sm:px-6 sm:py-3 sm:text-sm md:border-black md:px-8 md:text-black md:hover:bg-black md:hover:text-white"
                 href="#lease-listings"
                 onClick={(e) => {
                   e.preventDefault();
@@ -262,20 +272,20 @@ export default function CommercialHero() {
                 }}
                 prefetch={false}
               >
-                View for Lease
+                for lease
               </Link>
             </motion.div>
             <motion.div
               animate={{ opacity: 1, x: 0, scale: 1 }}
               initial={{ opacity: 0, x: 80, scale: 0.5 }}
-              transition={{ duration: 0.6, delay: 2.1, ease: "backOut" }}
+              transition={{ duration: 0.35, delay: 0.68, ease: "backOut" }}
             >
-              <Link
-                className="inline-flex min-h-[44px] items-center justify-center rounded-none border-2 border-white bg-white px-5 py-2.5 font-copperplate-medium font-semibold text-black text-xs transition-all duration-300 hover:scale-105 hover:bg-black hover:text-white sm:px-6 sm:py-3 sm:text-sm md:border-black md:bg-black md:px-8 md:text-white md:hover:bg-white md:hover:text-black"
-                href="/contact"
+              <a
+                className="inline-flex min-h-[44px] items-center justify-center rounded-none border-2 border-white bg-gray-50 px-5 py-2.5 font-copperplate-medium font-semibold text-black text-xs transition-all duration-300 hover:scale-105 hover:bg-black hover:text-white sm:px-6 sm:py-3 sm:text-sm md:border-black md:bg-black md:px-8 md:text-white md:hover:bg-gray-50 md:hover:text-black"
+                href="mailto:hcicioni@crdred.com"
               >
                 Talk With Our Team
-              </Link>
+              </a>
             </motion.div>
           </motion.div>
         </div>

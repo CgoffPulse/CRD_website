@@ -266,7 +266,7 @@ export function CommercialListingUploadForm() {
                   onChange={() => setIsLease(false)}
                   type="radio"
                 />
-                <span className="text-sm">Buy</span>
+                <span className="text-sm">For Sale</span>
               </label>
               <label className="flex cursor-pointer items-center gap-2">
                 <input
@@ -275,7 +275,7 @@ export function CommercialListingUploadForm() {
                   onChange={() => setIsLease(true)}
                   type="radio"
                 />
-                <span className="text-sm">Lease</span>
+                <span className="text-sm">For Lease</span>
               </label>
             </div>
           </div>

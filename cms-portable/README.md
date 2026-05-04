@@ -49,7 +49,7 @@ cp -r cms-portable /path/to/your/project/app/
 Ensure you have the following dependencies installed:
 
 ```bash
-pnpm add @vercel/blob sharp zod react-dropzone
+bun add @vercel/blob sharp zod react-dropzone
 ```
 
 Required dependencies:

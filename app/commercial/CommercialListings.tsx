@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CommercialListing } from "@/app/admin/types/listings";
@@ -113,7 +112,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden border-4 border-black bg-white shadow-2xl md:max-h-[95vh] md:max-w-6xl lg:max-w-7xl"
+        className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden border-4 border-black bg-gray-50 shadow-2xl md:max-h-[95vh] md:max-w-6xl lg:max-w-7xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Corner accents with red */}
@@ -122,8 +121,8 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
         <div className="absolute bottom-0 left-0 z-10 h-6 w-6 border-black border-b-4 border-l-4 transition-colors duration-300 hover:border-brand-red-700" />
         <div className="absolute right-0 bottom-0 z-10 h-6 w-6 border-black border-r-4 border-b-4 transition-colors duration-300 hover:border-brand-red-700" />
         {/* Red accent lines */}
-        <div className="absolute top-0 right-0 left-0 z-10 h-1 bg-brand-red-700 opacity-15" />
-        <div className="absolute right-0 bottom-0 left-0 z-10 h-1 bg-brand-red-700 opacity-15" />
+        <div className="absolute top-0 right-0 left-0 z-10 h-0.5 bg-brand-red-700 opacity-15" />
+        <div className="absolute right-0 bottom-0 left-0 z-10 h-0.5 bg-brand-red-700 opacity-15" />
 
         {/* Header with back button */}
         <div className="relative z-10 flex flex-shrink-0 items-center justify-between border-black border-b-2 bg-gray-50 p-3 sm:border-b-4 sm:p-6">
@@ -261,8 +260,8 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                       aria-label={`Go to image ${idx + 1}`}
                       className={`h-2 min-h-[8px] min-w-[8px] cursor-pointer rounded-full transition-all duration-200 sm:h-2.5 ${
                         idx === currentImageIndex
-                          ? "w-6 bg-white sm:w-8"
-                          : "w-2 bg-white/50 hover:bg-white/75 sm:w-2.5"
+                          ? "w-6 bg-gray-50 sm:w-8"
+                          : "w-2 bg-gray-50/50 hover:bg-gray-50/75 sm:w-2.5"
                       }`}
                       key={idx}
                       onClick={(e) => {
@@ -581,12 +580,12 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
 
             {/* Contact Button */}
             <div className="mt-8 border-gray-200 border-t-2 pt-6 sm:mt-10 sm:pt-8">
-              <Link
+              <a
                 className="btn-primary inline-flex min-h-[44px] w-full items-center justify-center rounded-none px-8 py-3 font-semibold text-base sm:w-auto sm:py-4 sm:text-lg"
-                href="/contact"
+                href="mailto:hcicioni@crdred.com"
               >
                 Reach Out About This Listing
-              </Link>
+              </a>
             </div>
           </div>
         </div>
@@ -599,7 +598,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
           onClick={() => setShowPdfViewer(false)}
         >
           <div
-            className="relative m-2 flex max-h-[95vh] w-full max-w-6xl animate-[fadeInScale_0.3s_ease-out] flex-col overflow-hidden border-2 border-black bg-white shadow-2xl sm:m-0 sm:border-4"
+            className="relative m-2 flex max-h-[95vh] w-full max-w-6xl animate-[fadeInScale_0.3s_ease-out] flex-col overflow-hidden border-2 border-black bg-gray-50 shadow-2xl sm:m-0 sm:border-4"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -845,7 +844,7 @@ export default function CommercialListings({
     isLease?: boolean;
   }) => (
     <button
-      className="group relative flex h-full cursor-pointer flex-col overflow-hidden border-2 border-black bg-white text-left shadow-lg transition-all duration-300 hover:shadow-2xl"
+      className="group relative flex h-full cursor-pointer flex-col overflow-hidden border-2 border-black bg-gray-50 text-left shadow-lg transition-all duration-300 hover:shadow-2xl"
       onClick={(e) => handleListingClick({ ...listing, isLease }, e)}
     >
       {/* Subtle red accent line on hover */}
@@ -949,7 +948,7 @@ export default function CommercialListings({
             </h2>
             {/* Animated underline */}
             <div className="mb-6">
-              <AnimatedUnderline width="w-52" />
+              <AnimatedUnderline width="w-full max-w-5xl" />
             </div>
             <p className="text-base text-gray-600 uppercase tracking-wider md:text-lg">
               Explore available commercial properties for purchase across
@@ -988,7 +987,7 @@ export default function CommercialListings({
             </h2>
             {/* Animated underline */}
             <div className="mb-6">
-              <AnimatedUnderline width="w-52" />
+              <AnimatedUnderline width="w-full max-w-5xl" />
             </div>
             <p className="text-base text-gray-600 uppercase tracking-wider md:text-lg">
               Available commercial spaces for lease throughout Northwest

@@ -12,7 +12,7 @@ export default function AboutPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-white">
+      <main className="min-h-screen bg-gray-50">
         {/* Hero Section */}
         <AboutHero />
 
@@ -25,7 +25,7 @@ export default function AboutPage() {
               </h2>
               {/* Animated underline */}
               <div className="mb-8">
-                <AnimatedUnderline width="w-52" />
+                <AnimatedUnderline width="w-full max-w-5xl" />
               </div>
             </div>
             <div className="prose prose-lg max-w-none">
@@ -53,14 +53,15 @@ export default function AboutPage() {
                   </p>
                 </div>
               </div>
-              <div className="relative border-black border-t-2 pt-8">
-                {/* Red accent line */}
-                <div className="absolute relative top-0 left-1/2 h-1 w-24 -translate-x-1/2 -translate-y-1/2 transform bg-black">
-                  <div className="absolute inset-0 bg-brand-red-700 opacity-40" />
+              <div className="relative mx-auto mt-8 max-w-7xl border-black border-t-2 pt-8">
+                {/* Centered red accent line */}
+                <div className="absolute top-0 left-1/2 h-0.5 w-24 -translate-x-1/2 -translate-y-1/2 bg-black">
+                  <div className="h-full w-full bg-brand-red-700 opacity-40" />
                 </div>
-                <p className="md:lg mx-auto max-w-5xl text-center font-semibold text-base text-black leading-relaxed">
+                <p className="text-center font-semibold text-black text-sm leading-relaxed lg:text-lg">
                   CRD is defined by experience on both sides of the table.
-                  Understanding real estate as owners, investors, and operators.
+                  <br className="block md:hidden" /> Understanding real estate
+                  as owners, investors, and operators.
                 </p>
               </div>
             </div>
@@ -76,7 +77,7 @@ export default function AboutPage() {
               </h2>
               {/* Animated underline */}
               <div className="mb-8">
-                <AnimatedUnderline width="w-52" />
+                <AnimatedUnderline width="w-full max-w-5xl" />
               </div>
             </div>
             <div className="prose prose-lg mx-auto max-w-5xl max-w-none">
@@ -121,11 +122,11 @@ export default function AboutPage() {
               </h2>
               {/* Animated underline */}
               <div className="mb-8">
-                <AnimatedUnderline width="w-52" />
+                <AnimatedUnderline width="w-full max-w-5xl" />
               </div>
             </div>
             <div className="mb-8 grid grid-cols-1 gap-4 sm:mb-12 sm:gap-6 md:grid-cols-2 lg:gap-8">
-              <div className="group relative overflow-hidden border-2 border-black bg-white p-6 shadow-lg transition-all duration-500 hover:shadow-2xl sm:p-8 md:p-10">
+              <div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 shadow-lg transition-all duration-500 hover:shadow-2xl sm:p-8 md:p-10">
                 {/* Corner accents */}
                 <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
                 <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
@@ -146,7 +147,7 @@ export default function AboutPage() {
                 </p>
               </div>
 
-              <div className="group relative overflow-hidden border-2 border-black bg-white p-8 shadow-lg transition-all duration-500 hover:shadow-2xl md:p-10">
+              <div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-8 shadow-lg transition-all duration-500 hover:shadow-2xl md:p-10">
                 {/* Corner accents */}
                 <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
                 <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
@@ -167,7 +168,7 @@ export default function AboutPage() {
                 </p>
               </div>
 
-              <div className="group relative overflow-hidden border-2 border-black bg-white p-8 shadow-lg transition-all duration-500 hover:shadow-2xl md:p-10">
+              <div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-8 shadow-lg transition-all duration-500 hover:shadow-2xl md:p-10">
                 {/* Corner accents */}
                 <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
                 <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
@@ -188,7 +189,7 @@ export default function AboutPage() {
                 </p>
               </div>
 
-              <div className="group relative overflow-hidden border-2 border-black bg-white p-8 shadow-lg transition-all duration-500 hover:shadow-2xl md:p-10">
+              <div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-8 shadow-lg transition-all duration-500 hover:shadow-2xl md:p-10">
                 {/* Corner accents */}
                 <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
                 <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
@@ -223,26 +224,21 @@ export default function AboutPage() {
               </h2>
               {/* Animated underline */}
               <div className="mb-8">
-                <AnimatedUnderline width="w-52" />
+                <AnimatedUnderline width="w-full max-w-5xl" />
               </div>
             </div>
-            <motion.div
-              className="grid grid-cols-1 gap-8 md:grid-cols-3"
-              layout
-            >
-              <motion.div
-                className="group relative overflow-hidden border-2 border-black bg-white p-6 text-center shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-2xl"
-                layout
-              >
+            <motion.div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+              <motion.div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 text-center shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-2xl">
                 {/* Red accent line on hover */}
                 <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
                 {/* Divider with red accent */}
                 <div className="mb-6">
-                  <AnimatedUnderline width="w-12" delay={100} />
+                  <AnimatedUnderline delay={100} width="w-52" />
                 </div>
                 <div className="relative mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-sm bg-black transition-colors duration-300 group-hover:bg-brand-red-700">
                   <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-20" />
                   <svg
+                    aria-hidden="true"
                     className="relative z-10 h-8 w-8 text-white"
                     fill="none"
                     stroke="currentColor"
@@ -265,16 +261,17 @@ export default function AboutPage() {
                   and strategic positioning in mind.
                 </p>
               </motion.div>
-              <div className="group relative overflow-hidden border-2 border-black bg-white p-6 text-center shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-2xl">
+              <div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 text-center shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-2xl">
                 {/* Red accent line on hover */}
                 <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
                 {/* Divider with red accent */}
                 <div className="mb-6">
-                  <AnimatedUnderline width="w-12" delay={100} />
+                  <AnimatedUnderline delay={100} width="w-52" />
                 </div>
                 <div className="relative mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-sm bg-black transition-colors duration-300 group-hover:bg-brand-red-700">
                   <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-20" />
                   <svg
+                    aria-hidden="true"
                     className="relative z-10 h-8 w-8 text-white"
                     fill="none"
                     stroke="currentColor"
@@ -303,19 +300,17 @@ export default function AboutPage() {
                   dynamics that shape real estate value.
                 </p>
               </div>
-              <motion.div
-                className="group relative overflow-hidden border-2 border-black bg-white p-6 text-center shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-2xl"
-                layout
-              >
+              <motion.div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 text-center shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-2xl">
                 {/* Red accent line on hover */}
                 <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
                 {/* Divider with red accent */}
                 <div className="mb-6">
-                  <AnimatedUnderline width="w-12" delay={100} />
+                  <AnimatedUnderline delay={100} width="w-52" />
                 </div>
                 <div className="relative mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-sm bg-black transition-colors duration-300 group-hover:bg-brand-red-700">
                   <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-20" />
                   <svg
+                    aria-hidden="true"
                     className="relative z-10 h-8 w-8 text-white"
                     fill="none"
                     stroke="currentColor"
@@ -351,18 +346,18 @@ export default function AboutPage() {
               </h2>
               {/* Animated underline */}
               <div className="mb-8">
-                <AnimatedUnderline width="w-52" />
+                <AnimatedUnderline width="w-full max-w-5xl" />
               </div>
             </div>
             <div className="space-y-8">
-              <div className="group relative overflow-hidden border-2 border-black bg-white p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
+              <div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
                 {/* Red accent line on hover */}
                 <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
                 {/* Corner accents */}
                 <div className="absolute top-0 left-0 h-4 w-4 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
                 <div className="absolute top-0 right-0 h-4 w-4 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
                 {/* Divider with red accent */}
-                <div className="relative mb-4 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
+                <div className="relative mb-4 h-0.5 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
                   <div className="absolute inset-0 bg-brand-red-700 opacity-40" />
                 </div>
                 <h3 className="mb-3 font-bold text-black text-xl transition-colors duration-300 group-hover:text-brand-red-700 md:text-2xl">
@@ -374,14 +369,14 @@ export default function AboutPage() {
                   outcomes start with strong relationships.
                 </p>
               </div>
-              <div className="group relative overflow-hidden border-2 border-black bg-white p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
+              <div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
                 {/* Red accent line on hover */}
                 <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
                 {/* Corner accents */}
                 <div className="absolute top-0 left-0 h-4 w-4 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
                 <div className="absolute top-0 right-0 h-4 w-4 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
                 {/* Divider with red accent */}
-                <div className="relative mb-4 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
+                <div className="relative mb-4 h-0.5 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
                   <div className="absolute inset-0 bg-brand-red-700 opacity-40" />
                 </div>
                 <h3 className="mb-3 font-bold text-black text-xl transition-colors duration-300 group-hover:text-brand-red-700 md:text-2xl">
@@ -393,14 +388,14 @@ export default function AboutPage() {
                   through the lens of lasting value.
                 </p>
               </div>
-              <div className="group relative overflow-hidden border-2 border-black bg-white p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
+              <div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
                 {/* Red accent line on hover */}
                 <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
                 {/* Corner accents */}
                 <div className="absolute top-0 left-0 h-4 w-4 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
                 <div className="absolute top-0 right-0 h-4 w-4 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
                 {/* Divider with red accent */}
-                <div className="relative mb-4 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
+                <div className="relative mb-4 h-0.5 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
                   <div className="absolute inset-0 bg-brand-red-700 opacity-40" />
                 </div>
                 <h3 className="mb-3 font-bold text-black text-xl transition-colors duration-300 group-hover:text-brand-red-700 md:text-2xl">
@@ -412,17 +407,14 @@ export default function AboutPage() {
                   that benefits investors, owners, and communities alike.
                 </p>
               </div>
-              <motion.div
-                className="group relative overflow-hidden border-2 border-black bg-white p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8"
-                layout
-              >
+              <motion.div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
                 {/* Red accent line on hover */}
                 <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
                 {/* Corner accents */}
                 <div className="absolute top-0 left-0 h-4 w-4 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
                 <div className="absolute top-0 right-0 h-4 w-4 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
                 {/* Divider with red accent */}
-                <div className="relative mb-4 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
+                <div className="relative mb-4 h-0.5 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
                   <div className="absolute inset-0 bg-brand-red-700 opacity-40" />
                 </div>
                 <h3 className="mb-3 font-bold text-black text-xl transition-colors duration-300 group-hover:text-brand-red-700 md:text-2xl">
@@ -443,7 +435,7 @@ export default function AboutPage() {
           <div className="container mx-auto max-w-6xl px-6">
             <div className="text-center">
               <h2 className="mb-4 font-bold font-display text-3xl text-black md:text-4xl">
-                Work With a Team That Knows Northwest Arkansas
+                We Know NWA.
               </h2>
               <p className="mx-auto mb-8 max-w-4xl text-gray-700 text-lg">
                 Whether you're buying, selling, leasing, investing, or planning
@@ -451,12 +443,12 @@ export default function AboutPage() {
                 confidence.
               </p>
               <div className="flex flex-col justify-center gap-4 sm:flex-row">
-                <Link
+                <a
                   className="btn-primary inline-flex items-center justify-center rounded-none px-8 py-3 text-sm"
-                  href="/contact"
+                  href="mailto:hcicioni@crdred.com"
                 >
                   Contact Us
-                </Link>
+                </a>
                 <Link
                   className="btn-secondary inline-flex items-center justify-center rounded-none px-8 py-3 text-sm"
                   href="/team"

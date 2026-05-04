@@ -104,73 +104,73 @@ export function JsonImportForm() {
       </CardHeader>
       {isExpanded && (
         <CardContent className="pt-0">
-        <form
-          action={async (formData: FormData) => {
-            formData.set("jsonData", jsonText);
-            await formAction(formData);
-          }}
-          className="space-y-4"
-          ref={formRef}
-        >
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="jsonData">JSON Data</Label>
-              <div className="flex gap-2">
-                <Button
-                  className="cursor-pointer"
-                  onClick={handleLoadExample}
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                >
-                  Load Example
-                </Button>
-                <Button
-                  className="cursor-pointer"
-                  onClick={handleClear}
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                >
-                  Clear
-                </Button>
+          <form
+            action={async (formData: FormData) => {
+              formData.set("jsonData", jsonText);
+              await formAction(formData);
+            }}
+            className="space-y-4"
+            ref={formRef}
+          >
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="jsonData">JSON Data</Label>
+                <div className="flex gap-2">
+                  <Button
+                    className="cursor-pointer"
+                    onClick={handleLoadExample}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    Load Example
+                  </Button>
+                  <Button
+                    className="cursor-pointer"
+                    onClick={handleClear}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    Clear
+                  </Button>
+                </div>
               </div>
-            </div>
-            <Textarea
-              className="bg-background font-mono text-foreground text-sm"
-              id="jsonData"
-              name="jsonData"
-              onChange={(e) => setJsonText(e.target.value)}
-              placeholder='[{"id": "123", "title": "Example Listing", "price": "$100,000", "location": "123 Main St", "bullets": [], "href": "/residential/listings/123", ...}]'
-              required
-              rows={8}
-              value={jsonText}
-            />
-            <p className="text-muted-foreground text-xs">
-              Paste JSON array of residential listings. Each listing should
-              match the ResidentialListing type structure. Use "Load Example" to
-              see the format of the hardcoded listings.
-            </p>
-          </div>
-
-          {state?.error && (
-            <div className="rounded-md border border-destructive bg-destructive/10 p-3">
-              <p className="font-medium text-destructive text-sm">
-                {state.error}
+              <Textarea
+                className="bg-background font-mono text-foreground text-sm"
+                id="jsonData"
+                name="jsonData"
+                onChange={(e) => setJsonText(e.target.value)}
+                placeholder='[{"id": "123", "title": "Example Listing", "price": "$100,000", "location": "123 Main St", "bullets": [], "href": "/residential/listings/123", ...}]'
+                required
+                rows={8}
+                value={jsonText}
+              />
+              <p className="text-muted-foreground text-xs">
+                Paste JSON array of residential listings. Each listing should
+                match the ResidentialListing type structure. Use "Load Example"
+                to see the format of the hardcoded listings.
               </p>
             </div>
-          )}
-          {state?.success && (
-            <div className="rounded-md border border-green-500 bg-green-100 p-3">
-              <p className="font-medium text-green-700 text-sm">
-                Successfully imported {state.importedCount || 0} listing(s)!
-              </p>
-            </div>
-          )}
 
-          <SubmitButton />
-        </form>
-      </CardContent>
+            {state?.error && (
+              <div className="rounded-md border border-destructive bg-destructive/10 p-3">
+                <p className="font-medium text-destructive text-sm">
+                  {state.error}
+                </p>
+              </div>
+            )}
+            {state?.success && (
+              <div className="rounded-md border border-green-500 bg-green-100 p-3">
+                <p className="font-medium text-green-700 text-sm">
+                  Successfully imported {state.importedCount || 0} listing(s)!
+                </p>
+              </div>
+            )}
+
+            <SubmitButton />
+          </form>
+        </CardContent>
       )}
     </Card>
   );

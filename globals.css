@@ -2,7 +2,7 @@
 
 @theme {
   /* Colors */
-  --color-background: #ffffff;
+  --color-background: #f9fafb;
   --color-foreground: #000000;
 
   /* Leather Brown Palette */
@@ -33,6 +33,16 @@
   --color-navy-900: #1a2332;
   --color-navy-800: #243447;
   --color-navy-700: #2d405c;
+
+  /* Residential Teal */
+  --color-teal-950: #002733;
+  --color-teal-900: #003649;
+  --color-teal-800: #004558;
+  --color-teal-700: #005367;
+  --color-teal-600: #00667a;
+  --color-teal-200: #7fc9d6;
+  --color-teal-100: #b8e0e8;
+  --color-teal-50: #e6f5f8;
 
   /* Brand Colors */
   --color-brand-black: #000000;
@@ -86,13 +96,13 @@
     padding-inline: 5rem;
   }
 
-  @variant 2xl {
+  @media (min-width: 1536px) {
     padding-inline: 6rem;
   }
 }
 
 :root {
-  --background: #ffffff; /* White */
+  --background: #f9fafb; /* Surface */
   --foreground: #000000; /* Black */
   --card: 0 0% 100%;
   --card-foreground: 0 0% 3.9%;
@@ -122,6 +132,13 @@ body {
   line-height: 1.7;
 }
 
+@layer base {
+  button {
+    font-family: var(--font-medium) !important;
+    font-weight: 400 !important;
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
@@ -138,7 +155,7 @@ body {
     border: 2px solid #000000;
     color: #ffffff;
     font-family: var(--font-medium);
-    font-weight: 500;
+    font-weight: 400;
     font-size: 14px;
     letter-spacing: 0.05em;
     padding: 12px 24px;
@@ -200,7 +217,7 @@ body {
     border: 2px solid #000000;
     color: #000000;
     font-family: var(--font-medium);
-    font-weight: 500;
+    font-weight: 400;
     font-size: 14px;
     letter-spacing: 0.05em;
     padding: 12px 24px;
@@ -265,5 +282,16 @@ body {
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

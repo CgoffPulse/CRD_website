@@ -30,7 +30,7 @@ export default function ClientLogoBanner() {
   return (
     <section className="relative overflow-hidden bg-black py-16 md:py-20">
       {/* Decorative top accent line */}
-      <div className="absolute top-0 right-0 left-0 h-px bg-gradient-to-r from-transparent via-brand-red-700 to-transparent" />
+      <div className="absolute top-0 right-0 left-0 h-0.5 bg-gradient-to-r from-transparent via-brand-red-700 to-transparent" />
 
       <div className="container relative z-10 mx-auto px-6">
         {/* Section Header */}
@@ -57,7 +57,7 @@ export default function ClientLogoBanner() {
               <div className="flex items-center justify-center" key={index}>
                 {client.url ? (
                   <a
-                    className="group flex items-center gap-2 whitespace-nowrap rounded-sm px-4 py-2 font-medium text-gray-400 text-sm tracking-wide transition-all duration-300 [text-shadow:0_1px_2px_rgba(0,0,0,0.3)] hover:bg-white/5 hover:text-white md:text-base group-hover:[text-shadow:0_1px_3px_rgba(0,0,0,0.5)]"
+                    className="group flex items-center gap-2 whitespace-nowrap rounded-sm px-4 py-2 font-medium text-gray-400 text-sm tracking-wide transition-all duration-300 [text-shadow:0_1px_2px_rgba(0,0,0,0.3)] hover:bg-gray-50/5 hover:text-white md:text-base group-hover:[text-shadow:0_1px_3px_rgba(0,0,0,0.5)]"
                     href={client.url}
                     rel="noopener noreferrer"
                     target="_blank"

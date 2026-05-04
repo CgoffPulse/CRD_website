@@ -7,19 +7,26 @@ import { unstable_noStore } from "next/cache";
 import { cookies } from "next/headers";
 import sharp from "sharp";
 import { z } from "zod";
-import type { EventPoster } from "../types/eventPosters";
+import {
+  type EventPoster,
+  getEventBaseId,
+  isEventInGroup,
+  removeEventGroup,
+  replaceEventGroup,
+} from "../types/eventPosters";
 
 // Configurable paths - can be overridden via environment variables
 const EVENTS_FILE_PATH =
   process.env.CMS_EVENTS_FILE_PATH ||
   join(process.cwd(), "app/data/events.json");
 const EVENTS_BLOB_PATH = process.env.CMS_EVENTS_BLOB_PATH || "data/events.json";
+const EVENT_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 const eventSchema = z.object({
   name: z.string().min(1, "Name is required"),
   eventDate: z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format"),
+    .regex(EVENT_DATE_REGEX, "Date must be in YYYY-MM-DD format"),
   image: z.instanceof(File, { message: "Image is required" }),
 });
 
@@ -191,18 +198,19 @@ export async function getEvents(): Promise<EventPoster[]> {
     const mergedEvents = Array.from(allEventsMap.values());
 
     // Always ensure blob is up to date with merged data (if we have any events)
-    if (mergedEvents.length > 0) {
-      // Only migrate if blob is empty or has fewer events than merged
-      if (blobEvents.length === 0 || mergedEvents.length > blobEvents.length) {
-        try {
-          await saveEvents(mergedEvents);
-          console.log(
-            `Migrated/updated ${mergedEvents.length} events to blob storage (file: ${fileEvents.length}, blob: ${blobEvents.length})`
-          );
-        } catch (migrationError) {
-          console.error("Error migrating events to blob:", migrationError);
-          // Continue anyway - return merged events
-        }
+    // Only migrate if blob is empty or has fewer events than merged
+    if (
+      mergedEvents.length > 0 &&
+      (blobEvents.length === 0 || mergedEvents.length > blobEvents.length)
+    ) {
+      try {
+        await saveEvents(mergedEvents);
+        console.log(
+          `Migrated/updated ${mergedEvents.length} events to blob storage (file: ${fileEvents.length}, blob: ${blobEvents.length})`
+        );
+      } catch (migrationError) {
+        console.error("Error migrating events to blob:", migrationError);
+        // Continue anyway - return merged events
       }
     }
 
@@ -369,7 +377,7 @@ export async function uploadEventFlyer(
 
     // Generate base ID for grouping
     const timestamp = Date.now();
-    const randomStr = Math.random().toString(36).substring(2, 9);
+    const randomStr = Math.random().toString(36).slice(2, 9);
     const baseId = `event-${timestamp}-${randomStr}`;
 
     // Read existing events
@@ -427,12 +435,13 @@ export async function uploadEventFlyer(
 
       // Upload image to Vercel Blob
       const blobPrefix = process.env.CMS_BLOB_PREFIX || "events";
-      let blob;
+      let blobUrl: string;
       try {
-        blob = await put(`${blobPrefix}/${eventId}`, image, {
+        const blob = await put(`${blobPrefix}/${eventId}`, image, {
           access: "public",
           token: process.env.BLOB_READ_WRITE_TOKEN,
         });
+        blobUrl = blob.url;
       } catch (blobError) {
         console.error(`Error uploading image ${i + 1} to blob:`, blobError);
         // Return error immediately instead of throwing
@@ -445,7 +454,7 @@ export async function uploadEventFlyer(
       // Create event object
       const newEvent: EventPoster = {
         id: eventId,
-        src: blob.url,
+        src: blobUrl,
         alt: name,
         height,
         width,
@@ -510,11 +519,9 @@ export async function deleteEvent(
     const events = await getEvents();
 
     // Find all events with matching base ID (handles multi-page events)
-    const NUMERIC_SUFFIX_REGEX = /\d+$/;
-    const baseId = eventId.replace(NUMERIC_SUFFIX_REGEX, "");
+    const baseId = getEventBaseId(eventId);
     const eventsToDelete = events.filter((e) => {
-      const eBaseId = e.id.replace(NUMERIC_SUFFIX_REGEX, "");
-      return eBaseId === baseId;
+      return isEventInGroup(e, baseId);
     });
 
     if (eventsToDelete.length === 0) {
@@ -531,7 +538,7 @@ export async function deleteEvent(
           try {
             // Extract blob pathname from URL
             const url = new URL(eventToDelete.src);
-            const blobPath = url.pathname.substring(1); // Remove leading slash
+            const blobPath = url.pathname.slice(1); // Remove leading slash
             await del(blobPath, {
               token: process.env.BLOB_READ_WRITE_TOKEN,
             });
@@ -544,10 +551,7 @@ export async function deleteEvent(
     }
 
     // Remove all events in the group from array
-    const filteredEvents = events.filter((e) => {
-      const eBaseId = e.id.replace(NUMERIC_SUFFIX_REGEX, "");
-      return eBaseId === baseId;
-    });
+    const filteredEvents = removeEventGroup(events, baseId);
 
     // Save to JSON file
     await saveEvents(filteredEvents);
@@ -580,7 +584,8 @@ export async function updateEvent(
 
   // Check for Vercel Blob token if images are being updated
   const hasNewImages = formData.get("hasNewImages") === "true";
-  if (hasNewImages && !process.env.BLOB_READ_WRITE_TOKEN) {
+  const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+  if (hasNewImages && !blobToken) {
     return {
       success: false,
       error:
@@ -611,7 +616,7 @@ export async function updateEvent(
             ? "Event date is required"
             : "Invalid value",
       })
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format")
+      .regex(EVENT_DATE_REGEX, "Date must be in YYYY-MM-DD format")
       .safeParse(eventDate);
     if (!dateValidation.success) {
       return {
@@ -626,11 +631,9 @@ export async function updateEvent(
     // Find all events with matching base ID (handles multi-page events)
     // For single events, baseId = eventId
     // For multi-page, baseId = eventId without numeric suffix
-    const NUMERIC_SUFFIX_REGEX = /\d+$/;
-    const baseId = eventId.replace(NUMERIC_SUFFIX_REGEX, "");
+    const baseId = getEventBaseId(eventId);
     const eventsToUpdate = events.filter((e) => {
-      const eBaseId = e.id.replace(NUMERIC_SUFFIX_REGEX, "");
-      return eBaseId === baseId;
+      return isEventInGroup(e, baseId);
     });
 
     if (eventsToUpdate.length === 0) {
@@ -708,7 +711,7 @@ export async function updateEvent(
         ) {
           try {
             const url = new URL(oldEvent.src);
-            const blobPath = url.pathname.substring(1);
+            const blobPath = url.pathname.slice(1);
             await del(blobPath, {
               token: process.env.BLOB_READ_WRITE_TOKEN,
             });
@@ -718,12 +721,6 @@ export async function updateEvent(
           }
         }
       }
-
-      // Remove old events from array
-      const updatedEvents = events.filter((e) => {
-        const eBaseId = e.id.replace(NUMERIC_SUFFIX_REGEX, "");
-        return eBaseId === baseId;
-      });
 
       // Upload new images and create updated event objects
       const newEvents: EventPoster[] = [];
@@ -774,12 +771,13 @@ export async function updateEvent(
         }
 
         // Upload image to Vercel Blob
-        let blob;
+        let blobUrl: string;
         try {
-          blob = await put(`${blobPrefix}/${newEventId}`, image, {
+          const blob = await put(`${blobPrefix}/${newEventId}`, image, {
             access: "public",
-            token: process.env.BLOB_READ_WRITE_TOKEN!,
+            token: blobToken,
           });
+          blobUrl = blob.url;
         } catch (blobError) {
           console.error(`Error uploading image ${i + 1} to blob:`, blobError);
           // Return error immediately instead of throwing
@@ -792,7 +790,7 @@ export async function updateEvent(
         // Create updated event object
         const updatedEvent: EventPoster = {
           id: newEventId,
-          src: blob.url,
+          src: blobUrl,
           alt: name,
           height,
           width,
@@ -803,16 +801,12 @@ export async function updateEvent(
         newEvents.push(updatedEvent);
       }
 
-      // Add updated events
-      updatedEvents.push(...newEvents);
-
       // Save to JSON file
-      await saveEvents(updatedEvents);
+      await saveEvents(replaceEventGroup(events, baseId, newEvents));
     } else {
       // No new images, just update metadata
       const updatedEvents = events.map((e) => {
-        const eBaseId = e.id.replace(NUMERIC_SUFFIX_REGEX, "");
-        if (eBaseId === baseId) {
+        if (isEventInGroup(e, baseId)) {
           return {
             ...e,
             alt: name,
@@ -945,13 +939,11 @@ export async function toggleForceGoLive(
     const events = await getEvents();
 
     // Find all events with matching base ID (handles multi-page events)
-    const NUMERIC_SUFFIX_REGEX = /\d+$/;
-    const baseId = eventId.replace(NUMERIC_SUFFIX_REGEX, "");
+    const baseId = getEventBaseId(eventId);
 
     // Update all events in the group
     const updatedEvents = events.map((e) => {
-      const eBaseId = e.id.replace(NUMERIC_SUFFIX_REGEX, "");
-      if (eBaseId === baseId) {
+      if (isEventInGroup(e, baseId)) {
         return {
           ...e,
           forceGoLive,
@@ -982,5 +974,5 @@ export async function toggleForceGoLive(
 export async function forcePushEvent(
   eventId: string
 ): Promise<{ success: boolean; error?: string }> {
-  return toggleForceGoLive(eventId, true);
+  return await toggleForceGoLive(eventId, true);
 }

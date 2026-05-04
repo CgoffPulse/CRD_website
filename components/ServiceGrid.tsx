@@ -38,7 +38,7 @@ export default function ServiceGrid() {
             WORK with CRD
           </h2>
           <div className="mx-auto">
-            <AnimatedUnderline width="w-24" color="bg-gray-500" />
+            <AnimatedUnderline color="bg-gray-500" width="w-full max-w-5xl" />
           </div>
         </div>
 

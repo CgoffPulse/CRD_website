@@ -81,7 +81,7 @@ async function AuthenticatedContent() {
 
           <div className="mt-4 space-y-4">
             <div className="rounded border border-orange-300 bg-orange-50 p-4">
-              <h3 className="mb-2 font-semibold text-sm text-orange-900">
+              <h3 className="mb-2 font-semibold text-orange-900 text-sm">
                 Dev Tools
               </h3>
               <form
@@ -90,7 +90,9 @@ async function AuthenticatedContent() {
                   try {
                     const result = await createTestCommercialListing();
                     if (!result.success) {
-                      throw new Error(result.error || "Failed to create test listing");
+                      throw new Error(
+                        result.error || "Failed to create test listing"
+                      );
                     }
                     redirect("/admin/commercial");
                   } catch (error) {

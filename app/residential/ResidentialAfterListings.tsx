@@ -8,33 +8,28 @@ export default function ResidentialAfterListings() {
   return (
     <>
       {/* Residential Services Section */}
-      <section className="relative bg-gradient-to-b from-gray-50 to-white py-10 sm:py-12 md:py-14">
+      <section className="relative bg-gradient-to-b from-teal-900 to-teal-900 py-10 sm:py-12 md:py-14">
         <div className="container mx-auto max-w-6xl px-6">
-          <h2 className="mb-6 text-center font-bold font-display text-3xl text-black sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
+          <h2 className="mb-6 text-center font-bold font-display text-3xl text-white sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
             How We Support Residential Clients
           </h2>
           {/* Animated underline */}
           <div className="mb-10">
-            <AnimatedUnderline width="w-52" delay={200} />
+            <AnimatedUnderline
+              color="bg-[#C1272D]"
+              delay={200}
+              width="w-full max-w-5xl"
+            />
           </div>
-          <p className="mx-auto mb-12 max-w-5xl text-center text-gray-700 text-lg leading-relaxed md:text-xl">
+          <p className="mx-auto mb-12 max-w-5xl text-center text-lg text-teal-100 leading-relaxed md:text-xl">
             Our residential clients work directly with experienced professionals
             who guide every step of the process, from first showing through
             closing and beyond. CRD provides clear communication, strong
             negotiation, and local insight tailored to each client's goals.
           </p>
-          <motion.div
-            className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2"
-            layout
-          >
-            <motion.div
-              className="group relative flex items-start gap-4 overflow-hidden border-2 border-black bg-white p-6 shadow-md transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
-              layout
-            >
-              {/* Combined red and navy accent lines on hover */}
-              <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <div className="absolute right-0 bottom-0 left-0 h-0.5 bg-navy-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center bg-black transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-brand-red-700 group-hover:to-navy-700">
+          <motion.div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2">
+            <motion.div className="relative flex items-start gap-4 overflow-hidden border-2 border-teal-600 bg-teal-800 p-6 shadow-md">
+              <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center bg-[#C1272D]">
                 <svg
                   aria-hidden="true"
                   className="relative z-10 h-5 w-5 text-white"
@@ -49,18 +44,12 @@ export default function ResidentialAfterListings() {
                   />
                 </svg>
               </div>
-              <span className="font-medium text-gray-700 text-lg transition-colors duration-300 group-hover:text-black">
+              <span className="font-medium text-lg text-teal-100">
                 Buyer representation
               </span>
             </motion.div>
-            <motion.div
-              className="group relative flex items-start gap-4 overflow-hidden border-2 border-black bg-white p-6 shadow-md transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
-              layout
-            >
-              {/* Combined red and navy accent lines on hover */}
-              <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <div className="absolute right-0 bottom-0 left-0 h-0.5 bg-navy-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center bg-black transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-brand-red-700 group-hover:to-navy-700">
+            <motion.div className="relative flex items-start gap-4 overflow-hidden border-2 border-teal-600 bg-teal-800 p-6 shadow-md">
+              <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center bg-[#C1272D]">
                 <svg
                   aria-hidden="true"
                   className="relative z-10 h-5 w-5 text-white"
@@ -75,15 +64,12 @@ export default function ResidentialAfterListings() {
                   />
                 </svg>
               </div>
-              <span className="font-medium text-gray-700 text-lg transition-colors duration-300 group-hover:text-black">
+              <span className="font-medium text-lg text-teal-100">
                 Seller representation
               </span>
             </motion.div>
-            <div className="group relative flex items-start gap-4 overflow-hidden border-2 border-black bg-white p-6 shadow-md transition-all duration-300 hover:scale-[1.02] hover:shadow-xl">
-              {/* Combined red and navy accent lines on hover */}
-              <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <div className="absolute right-0 bottom-0 left-0 h-0.5 bg-navy-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center bg-black transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-brand-red-700 group-hover:to-navy-700">
+            <div className="relative flex items-start gap-4 overflow-hidden border-2 border-teal-600 bg-teal-800 p-6 shadow-md">
+              <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center bg-[#C1272D]">
                 <svg
                   aria-hidden="true"
                   className="relative z-10 h-5 w-5 text-white"
@@ -98,18 +84,12 @@ export default function ResidentialAfterListings() {
                   />
                 </svg>
               </div>
-              <span className="font-medium text-gray-700 text-lg transition-colors duration-300 group-hover:text-black">
+              <span className="font-medium text-lg text-teal-100">
                 Residential investment properties
               </span>
             </div>
-            <motion.div
-              className="group relative flex items-start gap-4 overflow-hidden border-2 border-black bg-white p-6 shadow-md transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
-              layout
-            >
-              {/* Combined red and navy accent lines on hover */}
-              <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <div className="absolute right-0 bottom-0 left-0 h-0.5 bg-navy-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center bg-black transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-brand-red-700 group-hover:to-navy-700">
+            <motion.div className="relative flex items-start gap-4 overflow-hidden border-2 border-teal-600 bg-teal-800 p-6 shadow-md">
+              <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center bg-[#C1272D]">
                 <svg
                   aria-hidden="true"
                   className="relative z-10 h-5 w-5 text-white"
@@ -124,15 +104,12 @@ export default function ResidentialAfterListings() {
                   />
                 </svg>
               </div>
-              <span className="font-medium text-gray-700 text-lg transition-colors duration-300 group-hover:text-black">
+              <span className="font-medium text-lg text-teal-100">
                 Relocation support
               </span>
             </motion.div>
-            <div className="group relative flex items-start gap-4 overflow-hidden border-2 border-black bg-white p-6 shadow-md transition-all duration-300 hover:scale-[1.02] hover:shadow-xl md:col-span-2 md:justify-center">
-              {/* Combined red and navy accent lines on hover */}
-              <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <div className="absolute right-0 bottom-0 left-0 h-0.5 bg-navy-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center bg-black transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-brand-red-700 group-hover:to-navy-700">
+            <div className="relative flex items-start gap-4 overflow-hidden border-2 border-teal-600 bg-teal-800 p-6 shadow-md md:col-span-2 md:justify-center">
+              <div className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center bg-[#C1272D]">
                 <svg
                   aria-hidden="true"
                   className="relative z-10 h-5 w-5 text-white"
@@ -147,7 +124,7 @@ export default function ResidentialAfterListings() {
                   />
                 </svg>
               </div>
-              <span className="font-medium text-gray-700 text-lg transition-colors duration-300 group-hover:text-black">
+              <span className="font-medium text-lg text-teal-100">
                 Market pricing and negotiation strategy
               </span>
             </div>
@@ -156,65 +133,71 @@ export default function ResidentialAfterListings() {
       </section>
 
       {/* Why CRD Section */}
-      <section className="bg-gradient-to-b from-white to-gray-50 py-16 md:py-20">
+      <section className="bg-gradient-to-b from-teal-900 to-teal-900 py-16 md:py-20">
         <div className="container mx-auto max-w-5xl px-6">
-          <h2 className="mb-6 text-center font-bold font-display text-3xl text-black sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
+          <h2 className="mb-6 text-center font-bold font-display text-3xl text-white sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
             Why CRD?
           </h2>
           <div className="mb-12">
-            <AnimatedUnderline width="w-52" />
+            <AnimatedUnderline color="bg-[#C1272D]" width="w-full max-w-5xl" />
           </div>
-          <motion.div className="grid grid-cols-1 gap-8 md:grid-cols-3" layout>
-            <motion.div
-              className="group relative overflow-hidden border-2 border-black bg-white p-8 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-10"
-              layout
-            >
-              <div className="absolute top-0 left-0 h-4 w-4 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-              <div className="absolute top-0 right-0 h-4 w-4 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-navy-700 group-hover:opacity-100" />
+          <motion.div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            <motion.div className="group relative overflow-hidden border-2 border-teal-600 bg-teal-800 p-8 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-10">
+              <div className="absolute top-0 left-0 h-4 w-4 border-teal-600 border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-500 group-hover:opacity-100" />
+              <div className="absolute top-0 right-0 h-4 w-4 border-teal-600 border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-navy-700 group-hover:opacity-100" />
               {/* Red accent line on hover */}
-              <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <h3 className="mb-6 font-bold font-sans text-black text-lg transition-colors duration-300 group-hover:text-brand-red-700 md:text-xl lg:text-2xl">
+              <div className="absolute top-0 right-0 left-0 h-0.5 bg-[#C1272D] opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
+              <h3 className="mb-6 font-bold font-sans text-lg text-white transition-colors duration-300 group-hover:text-brand-red-400 md:text-xl lg:text-2xl">
                 Local Knowledge That Matters
               </h3>
               <div className="mb-6">
-                <AnimatedUnderline width="w-16" delay={100} />
+                <AnimatedUnderline
+                  color="bg-[#C1272D]"
+                  delay={100}
+                  width="w-52"
+                />
               </div>
-              <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300">
+              <p className="text-lg text-teal-100 leading-relaxed transition-colors duration-300">
                 We understand Northwest Arkansas neighborhoods because we live
                 here, and that insight helps clients make better decisions.
               </p>
             </motion.div>
-            <div className="group relative overflow-hidden border-2 border-black bg-white p-8 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-10">
-              <div className="absolute top-0 left-0 h-4 w-4 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-navy-700 group-hover:opacity-100" />
-              <div className="absolute top-0 right-0 h-4 w-4 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+            <div className="group relative overflow-hidden border-2 border-teal-600 bg-teal-800 p-8 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-10">
+              <div className="absolute top-0 left-0 h-4 w-4 border-teal-600 border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-navy-700 group-hover:opacity-100" />
+              <div className="absolute top-0 right-0 h-4 w-4 border-teal-600 border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-500 group-hover:opacity-100" />
               {/* Navy accent line on hover */}
               <div className="absolute top-0 right-0 left-0 h-0.5 bg-navy-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <h3 className="mb-6 font-bold font-sans text-black text-lg transition-colors duration-300 group-hover:text-brand-red-700 md:text-xl lg:text-2xl">
+              <h3 className="mb-6 font-bold font-sans text-lg text-white transition-colors duration-300 group-hover:text-brand-red-400 md:text-xl lg:text-2xl">
                 Client-First Representation
               </h3>
               <div className="mb-6">
-                <AnimatedUnderline width="w-16" delay={100} />
+                <AnimatedUnderline
+                  color="bg-[#C1272D]"
+                  delay={100}
+                  width="w-52"
+                />
               </div>
-              <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300">
+              <p className="text-lg text-teal-100 leading-relaxed transition-colors duration-300">
                 Every transaction is handled with care, transparency, and a
                 focus on what's best for the client.
               </p>
             </div>
-            <motion.div
-              className="group relative overflow-hidden border-2 border-black bg-white p-8 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-10"
-              layout
-            >
-              <div className="absolute top-0 left-0 h-4 w-4 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-              <div className="absolute top-0 right-0 h-4 w-4 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+            <motion.div className="group relative overflow-hidden border-2 border-teal-600 bg-teal-800 p-8 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-10">
+              <div className="absolute top-0 left-0 h-4 w-4 border-teal-600 border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-500 group-hover:opacity-100" />
+              <div className="absolute top-0 right-0 h-4 w-4 border-teal-600 border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-500 group-hover:opacity-100" />
               {/* Red accent line on hover */}
-              <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-              <h3 className="mb-6 font-bold font-sans text-black text-lg transition-colors duration-300 group-hover:text-brand-red-700 md:text-xl lg:text-2xl">
+              <div className="absolute top-0 right-0 left-0 h-0.5 bg-[#C1272D] opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
+              <h3 className="mb-6 font-bold font-sans text-lg text-white transition-colors duration-300 group-hover:text-brand-red-400 md:text-xl lg:text-2xl">
                 Clear, Confident Guidance
               </h3>
               <div className="mb-6">
-                <AnimatedUnderline width="w-16" delay={100} />
+                <AnimatedUnderline
+                  color="bg-[#C1272D]"
+                  delay={100}
+                  width="w-52"
+                />
               </div>
-              <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300">
+              <p className="text-lg text-teal-100 leading-relaxed transition-colors duration-300">
                 From offer to close, we help clients move forward with clarity
                 and confidence.
               </p>
@@ -224,27 +207,31 @@ export default function ResidentialAfterListings() {
       </section>
 
       {/* Final CTA Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-gray-50 to-white py-12 sm:py-16 md:py-20">
+      <section className="relative overflow-hidden bg-gradient-to-b from-teal-900 to-teal-900 py-12 sm:py-16 md:py-20">
         <div className="absolute inset-0 opacity-5">
-          <div className="absolute top-10 right-10 h-32 w-32 rounded-full border-2 border-black" />
-          <div className="absolute bottom-10 left-10 h-24 w-24 rounded-full border-2 border-black" />
+          <div className="absolute top-10 right-10 h-32 w-32 rounded-full border-2 border-white" />
+          <div className="absolute bottom-10 left-10 h-24 w-24 rounded-full border-2 border-white" />
         </div>
         <div className="container relative z-10 mx-auto max-w-6xl px-6">
-          <div className="border-2 border-black bg-white p-10 text-center shadow-2xl md:p-16">
-            <h2 className="mb-6 font-bold text-black text-xl sm:mb-8 sm:text-2xl md:text-3xl lg:text-4xl">
+          <div className="border-2 border-teal-600 bg-teal-800 p-10 text-center shadow-2xl md:p-16">
+            <h2 className="mb-6 font-bold text-white text-xl sm:mb-8 sm:text-2xl md:text-3xl lg:text-4xl">
               Looking for a Home in Northwest Arkansas?
             </h2>
             {/* Animated underline */}
             <div className="mb-8">
-              <AnimatedUnderline width="w-40" delay={200} />
+              <AnimatedUnderline
+                color="bg-[#C1272D]"
+                delay={200}
+                width="w-full max-w-5xl"
+              />
             </div>
-            <p className="mx-auto mb-12 max-w-6xl text-gray-700 text-lg leading-relaxed md:text-xl">
+            <p className="mx-auto mb-12 max-w-6xl text-lg text-teal-100 leading-relaxed md:text-xl">
               Whether you're buying your first home, relocating, or investing,
               our team is ready to help you find the right fit.
             </p>
             <div className="flex flex-col justify-center gap-4 sm:flex-row">
               <Link
-                className="btn-primary inline-flex items-center justify-center rounded-none px-8 py-3 text-sm"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-none border-2 border-teal-600 bg-teal-800 px-8 py-3 font-copperplate-medium font-medium text-sm text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C1272D] hover:bg-teal-700 focus-visible:border-[#C1272D] focus-visible:outline-none active:border-[#C1272D]"
                 href="#listings"
                 onClick={(e) => {
                   e.preventDefault();
@@ -260,12 +247,12 @@ export default function ResidentialAfterListings() {
               >
                 View Listings
               </Link>
-              <Link
-                className="btn-secondary inline-flex items-center justify-center rounded-none px-8 py-3 text-sm"
-                href="mailto:jgill@crdred.com,rhondamooresellsnwa@gmail.com?subject=Residential Real Estate Inquiry"
+              <a
+                className="inline-flex min-h-[44px] items-center justify-center rounded-none border-2 border-white bg-transparent px-8 py-3 font-copperplate-medium font-medium text-sm text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10 hover:text-white"
+                href="mailto:hcicioni@crdred.com"
               >
                 Contact Us
-              </Link>
+              </a>
             </div>
           </div>
         </div>

@@ -1,11 +1,12 @@
-import { forwardRef, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
-const Textarea = forwardRef<
-  HTMLTextAreaElement,
-  ComponentProps<"textarea">
->(({ className, ...props }, ref) => {
+function Textarea({
+  className,
+  ref,
+  ...props
+}: ComponentProps<"textarea">) {
   return (
     <textarea
       className={cn(
@@ -16,7 +17,6 @@ const Textarea = forwardRef<
       {...props}
     />
   );
-});
-Textarea.displayName = "Textarea";
+}
 
 export { Textarea };

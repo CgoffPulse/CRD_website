@@ -1,17 +1,61 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+
 import AnimatedUnderline from "@/components/AnimatedUnderline";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import { DEVELOPMENT_FAQS } from "@/lib/development-faqs";
+
+function FaqItem({
+  faq,
+  index,
+  reducedMotion,
+}: {
+  faq: { q: string; a: string };
+  index: number;
+  reducedMotion: boolean;
+}) {
+  const staggerDelay = index * 0.1;
+
+  return (
+    <div className="group relative pb-8">
+      <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
+        {faq.q}
+      </h3>
+      <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
+        {faq.a}
+      </p>
+      <motion.div
+        animate={reducedMotion ? { scaleX: 1 } : undefined}
+        aria-hidden
+        className="absolute right-0 bottom-0 left-0 h-0.5 origin-left bg-black/20 transition-colors duration-300 group-hover:bg-brand-red-700"
+        initial={{ scaleX: reducedMotion ? 1 : 0 }}
+        viewport={{ once: true, amount: 0.2, margin: "0px 0px 50px 0px" }}
+        whileInView={
+          reducedMotion
+            ? undefined
+            : {
+                scaleX: 1,
+                transition: {
+                  duration: 0.5,
+                  delay: staggerDelay,
+                  ease: [0.16, 1, 0.3, 1],
+                },
+              }
+        }
+      />
+    </div>
+  );
+}
 
 export default function DevelopmentPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [showText, setShowText] = useState(false);
+  const reducedMotion = useReducedMotion() === true;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -72,12 +116,12 @@ export default function DevelopmentPage() {
 
     // Add event listeners for user interaction (mobile autoplay workaround)
     const events = ["touchstart", "touchend", "click", "scroll"];
-    events.forEach((event) => {
+    for (const event of events) {
       document.addEventListener(event, handleUserInteraction, {
         once: true,
         passive: true,
       });
-    });
+    }
 
     // Check if video is already loaded
     if (video.readyState >= 3) {
@@ -92,18 +136,18 @@ export default function DevelopmentPage() {
       video.removeEventListener("canplay", handleCanPlay);
       video.removeEventListener("loadeddata", handleLoadedData);
       video.removeEventListener("error", handleError);
-      events.forEach((event) => {
+      for (const event of events) {
         document.removeEventListener(event, handleUserInteraction);
-      });
+      }
     };
   }, []);
 
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-white">
+      <main className="min-h-screen bg-gray-50">
         {/* Hero Section */}
-        <section className="relative flex min-h-[85vh] items-center justify-center overflow-hidden md:min-h-[100vh]">
+        <section className="relative flex min-h-[85vh] items-center justify-center overflow-hidden pt-16 md:min-h-[100vh] md:pt-20">
           {/* Fallback Background */}
           <div className="absolute inset-0 h-full w-full bg-gradient-to-br from-gray-900 via-gray-800 to-black" />
 
@@ -172,7 +216,7 @@ export default function DevelopmentPage() {
             {showText && (
               <motion.div
                 animate={{ opacity: 1 }}
-                className="container relative z-10 mx-auto max-w-6xl px-4 pt-16 pb-12 text-center sm:px-6 md:pt-20 md:pb-16"
+                className="container relative z-10 mx-auto max-w-5xl px-4 py-10 text-center sm:px-6 md:max-w-4xl md:px-8 md:py-12 lg:px-10 lg:py-16"
                 exit={{ opacity: 0 }}
                 initial={{ opacity: 0 }}
                 transition={{ duration: 1, ease: [0.4, 0, 0.2, 1] }}
@@ -180,30 +224,48 @@ export default function DevelopmentPage() {
                 {/* White fully opaque background behind text */}
                 <motion.div
                   animate={{ opacity: 1 }}
-                  className="absolute inset-0 -mx-4 bg-white sm:-mx-6 md:inset-[1.5rem]"
+                  className="absolute inset-0 border-2 border-black bg-gray-50"
                   initial={{ opacity: 0 }}
                   transition={{ duration: 1, ease: [0.4, 0, 0.2, 1] }}
-                />
+                >
+                  <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2" />
+                  <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2" />
+                  <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2" />
+                  <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2" />
+                </motion.div>
                 <div className="relative z-10">
-                  <motion.h1
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mb-3 font-bold font-display text-3xl text-black leading-tight md:mb-3 md:text-3xl lg:text-4xl"
-                    initial={{ opacity: 0, y: 20 }}
-                    transition={{ duration: 0.6, delay: 0.2 }}
-                  >
-                    Development
-                  </motion.h1>
-                  {/* Divider with red accent */}
-                  <motion.div
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="mb-3 flex items-center justify-center md:mb-3"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.5, delay: 0.3 }}
-                  >
-                    <motion.div className="relative h-1 w-76 bg-black md:w-92">
-                      <div className="absolute inset-0 bg-brand-red-700 opacity-60" />
+                  <div className="mb-3 inline-block md:mb-3">
+                    <motion.h1
+                      animate={{ opacity: 1, y: 0 }}
+                      className="font-bold font-display text-3xl text-black leading-tight md:text-3xl lg:text-4xl"
+                      initial={{ opacity: 0, y: 20 }}
+                      transition={{ duration: 0.6, delay: 0.2 }}
+                    >
+                      Development
+                    </motion.h1>
+                    {/* Divider fits heading width and grows in smoothly */}
+                    <motion.div
+                      animate={{ opacity: 1, scaleX: 1 }}
+                      className="relative mt-2 h-0.5 w-full origin-center overflow-hidden bg-[#C12E2E]"
+                      initial={{ opacity: 0, scaleX: 0 }}
+                      transition={{
+                        duration: 0.6,
+                        delay: 0.35,
+                        ease: [0.4, 0, 0.2, 1],
+                      }}
+                    >
+                      <motion.div
+                        animate={{ x: "0%" }}
+                        className="absolute inset-y-0 left-0 w-full bg-[#C12E2E]"
+                        initial={{ x: "-100%" }}
+                        transition={{
+                          duration: 0.8,
+                          delay: 0.4,
+                          ease: [0.4, 0, 0.2, 1],
+                        }}
+                      />
                     </motion.div>
-                  </motion.div>
+                  </div>
                   <motion.p
                     animate={{ opacity: 1, y: 0 }}
                     className="mx-auto mb-4 max-w-5xl px-2 text-base text-black leading-relaxed md:mb-4 md:text-lg lg:text-xl"
@@ -222,18 +284,18 @@ export default function DevelopmentPage() {
                     initial={{ opacity: 0, y: 20 }}
                     transition={{ duration: 0.6, delay: 0.5 }}
                   >
-                    <Link
+                    <a
                       className="btn-primary inline-flex items-center justify-center rounded-none px-8 py-3 text-sm"
-                      href="/contact"
+                      href="mailto:hcicioni@crdred.com"
                     >
                       Discuss a Project
-                    </Link>
-                    <Link
+                    </a>
+                    <a
                       className="inline-flex min-h-[44px] items-center justify-center rounded-none border-2 border-black bg-transparent px-8 py-3 font-copperplate-medium font-semibold text-black text-sm transition-all duration-300 hover:scale-105 hover:bg-black hover:text-white"
-                      href="/contact"
+                      href="mailto:hcicioni@crdred.com"
                     >
                       Contact Us
-                    </Link>
+                    </a>
                   </motion.div>
                 </div>
               </motion.div>
@@ -241,640 +303,520 @@ export default function DevelopmentPage() {
           </AnimatePresence>
         </section>
 
-        {/* Intro Section - Flowing text without boxes */}
-        <section className="bg-gray-50 py-12 sm:py-16 md:py-20">
-          <div className="container mx-auto max-w-6xl px-6">
-            <div className="mb-12">
-              <AnimatedUnderline width="w-52" />
-            </div>
-            <div className="prose prose-lg max-w-none">
-              <p className="mx-auto mb-6 max-w-5xl text-base text-black leading-relaxed sm:mb-10 sm:text-lg md:text-2xl">
-                CRD Real Estate and Development provides real estate development
-                consulting services focused on site selection, market
-                feasibility and early stage planning. We support landowners,
-                investors and organizations navigating complex real estate
-                decisions with clarity and discipline.
-              </p>
-              <p className="mx-auto max-w-5xl text-base text-black leading-relaxed sm:text-lg md:text-2xl">
-                While headquartered in Northwest Arkansas, CRD has supported
-                development initiatives across multiple markets, working with
-                national clients on site selection services and strategic
-                development advisory. Our approach emphasizes repeatable
-                analysis, market specific evaluation and thoughtful coordination
-                where projects move forward.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Development Services Section */}
-        <section className="py-12 sm:py-16 md:py-20">
-          <div className="container mx-auto max-w-6xl px-6">
-            <div className="mb-8 text-center sm:mb-12">
-              <h2 className="mb-6 font-bold font-display text-3xl text-black sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
-                Development Services
-              </h2>
-              {/* Divider with red accent */}
-              <div className="mb-12 flex items-center justify-center">
-                <div className="relative h-1 w-52 bg-black">
-                  <div className="absolute inset-0 bg-brand-red-700 opacity-30" />
-                </div>
+        <motion.div
+          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 24 }}
+          transition={{ duration: 0.45, delay: 0.18, ease: [0.4, 0, 0.2, 1] }}
+        >
+          {/* Intro Section - Flowing text without boxes */}
+          <section className="bg-gray-50 py-12 sm:py-16 md:py-20">
+            <div className="container mx-auto max-w-6xl px-6">
+              <div className="mb-12">
+                <AnimatedUnderline width="w-full max-w-5xl" />
+              </div>
+              <div className="prose prose-lg max-w-none">
+                <p className="mx-auto mb-6 max-w-5xl text-base text-black leading-relaxed sm:mb-10 sm:text-lg md:text-2xl">
+                  CRD Real Estate and Development provides real estate
+                  development consulting services focused on site selection,
+                  market feasibility and early stage planning. We support
+                  landowners, investors and organizations navigating complex
+                  real estate decisions with clarity and discipline.
+                </p>
+                <p className="mx-auto max-w-5xl text-base text-black leading-relaxed sm:text-lg md:text-2xl">
+                  While headquartered in Northwest Arkansas, CRD has supported
+                  development initiatives across multiple markets, working with
+                  national clients on site selection services and strategic
+                  development advisory. Our approach emphasizes repeatable
+                  analysis, market specific evaluation and thoughtful
+                  coordination where projects move forward.
+                </p>
               </div>
             </div>
-            <motion.div
-              className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
-              layout
-            >
-              {/* Site Selection and Market Evaluation Services */}
-              <motion.div
-                className="group relative overflow-hidden border-2 border-black bg-white p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8"
-                layout
-              >
-                {/* Hover effect background */}
-                <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
-                <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                {/* Red accent line on hover */}
-                <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-                <div className="relative z-10">
-                  <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl">
-                    Site Selection and Market Evaluation Services
-                  </h3>
-                  <div className="relative mb-6 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
-                    <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
-                  </div>
-                  <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
-                    CRD advises clients on site selection by evaluating market
-                    dynamics, demographics, access, zoning frameworks and long
-                    term growth indicators. This process helps identify
-                    locations that align with operational goals, investment
-                    strategy and development feasibility.
-                  </p>
-                  <p className="mt-4 text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
-                    We regularly support organizations evaluating opportunities
-                    across multiple markets, providing consistent analysis and
-                    clear recommendations tailored to each location.
-                  </p>
-                </div>
-              </motion.div>
+          </section>
 
-              {/* Feasibility and Development Strategy */}
-              <motion.div
-                className="group relative overflow-hidden border-2 border-black bg-white p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8"
-                layout
-              >
-                {/* Hover effect background */}
-                <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
-                <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                {/* Red accent line on hover */}
-                <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-                <div className="relative z-10">
-                  <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl">
-                    Feasibility and Development Strategy
-                  </h3>
-                  <div className="relative mb-6 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
-                    <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
-                  </div>
-                  <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
-                    Early stage decisions carry the greatest impact. CRD
-                    supports feasibility analysis and development strategy by
-                    aligning market demand, project goals and financial
-                    considerations before significant capital is committed.
-                  </p>
-                  <p className="mt-4 text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
-                    Our team helps clients determine where projects make sense,
-                    how they should be positioned and what risks should be
-                    addressed early in the process.
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Strategic Development Advisory Services */}
-              <motion.div
-                className="group relative overflow-hidden border-2 border-black bg-white p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8"
-                layout
-              >
-                {/* Hover effect background */}
-                <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
-                <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                {/* Red accent line on hover */}
-                <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-                <div className="relative z-10">
-                  <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl">
-                    Strategic Development Advisory Services
-                  </h3>
-                  <div className="relative mb-6 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
-                    <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
-                  </div>
-                  <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
-                    CRD serves as a strategic development advisor to clients
-                    pursuing growth across single or multiple markets. We
-                    support planning, coordination and decision making at the
-                    front end of development projects, helping clients move
-                    forward with confidence and intention.
-                  </p>
-                  <p className="mt-4 text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
-                    This advisory role allows us to bring structure and clarity
-                    to complex initiatives without extending beyond what the
-                    project requires.
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Entitlement and Permitting Support */}
-              <div className="group relative overflow-hidden border-2 border-black bg-white p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
-                {/* Hover effect background */}
-                <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
-                <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                {/* Red accent line on hover */}
-                <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-                <div className="relative z-10">
-                  <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl">
-                    Entitlement and Permitting Support
-                  </h3>
-                  <div className="relative mb-6 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
-                    <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
-                  </div>
-                  <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
-                    Where appropriate, CRD assists clients in navigating
-                    entitlement and permitting processes. We work alongside
-                    local consultants, municipalities and project teams to help
-                    reduce friction and maintain momentum during planning and
-                    approval phases.
-                  </p>
+          {/* Development Services Section */}
+          <section className="py-12 sm:py-16 md:py-20">
+            <div className="container mx-auto max-w-6xl px-6">
+              <div className="mb-8 text-center sm:mb-12">
+                <h2 className="mb-6 font-bold font-display text-3xl text-black sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
+                  Development Services
+                </h2>
+                <div className="mb-12">
+                  <AnimatedUnderline width="w-full max-w-5xl" />
                 </div>
               </div>
-
-              {/* Design Coordination and Project Oversight */}
-              <motion.div
-                className="group relative overflow-hidden border-2 border-black bg-white p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8"
-                layout
-              >
-                {/* Hover effect background */}
-                <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
-                <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                {/* Red accent line on hover */}
-                <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-                <div className="relative z-10">
-                  <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl">
-                    Design Coordination and Project Oversight
-                  </h3>
-                  <div className="relative mb-6 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
-                    <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
+              <motion.div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {/* Site Selection and Market Evaluation Services */}
+                <motion.div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
+                  {/* Hover effect background */}
+                  <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
+                  <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  {/* Red accent line on hover */}
+                  <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
+                  <div className="relative z-10">
+                    <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl">
+                      Site Selection and Market Evaluation Services
+                    </h3>
+                    <div className="relative mb-6 h-0.5 w-52 overflow-hidden bg-black">
+                      <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
+                    </div>
+                    <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
+                      CRD advises clients on site selection by evaluating market
+                      dynamics, demographics, access, zoning frameworks and long
+                      term growth indicators. This process helps identify
+                      locations that align with operational goals, investment
+                      strategy and development feasibility.
+                    </p>
+                    <p className="mt-4 text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
+                      We regularly support organizations evaluating
+                      opportunities across multiple markets, providing
+                      consistent analysis and clear recommendations tailored to
+                      each location.
+                    </p>
                   </div>
-                  <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
-                    CRD coordinates with architects, engineers and project
-                    partners to ensure design decisions align with development
-                    strategy, budgets and timelines. Our involvement helps keep
-                    projects organized and aligned as they move from planning
-                    into execution.
-                  </p>
+                </motion.div>
+
+                {/* Feasibility and Development Strategy */}
+                <motion.div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
+                  {/* Hover effect background */}
+                  <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
+                  <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  {/* Red accent line on hover */}
+                  <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
+                  <div className="relative z-10">
+                    <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl">
+                      Feasibility and Development Strategy
+                    </h3>
+                    <div className="relative mb-6 h-0.5 w-52 overflow-hidden bg-black">
+                      <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
+                    </div>
+                    <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
+                      Early stage decisions carry the greatest impact. CRD
+                      supports feasibility analysis and development strategy by
+                      aligning market demand, project goals and financial
+                      considerations before significant capital is committed.
+                    </p>
+                    <p className="mt-4 text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
+                      Our team helps clients determine where projects make
+                      sense, how they should be positioned and what risks should
+                      be addressed early in the process.
+                    </p>
+                  </div>
+                </motion.div>
+
+                {/* Strategic Development Advisory Services */}
+                <motion.div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
+                  {/* Hover effect background */}
+                  <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
+                  <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  {/* Red accent line on hover */}
+                  <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
+                  <div className="relative z-10">
+                    <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl">
+                      Strategic Development Advisory Services
+                    </h3>
+                    <div className="relative mb-6 h-0.5 w-52 overflow-hidden bg-black">
+                      <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
+                    </div>
+                    <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
+                      CRD serves as a strategic development advisor to clients
+                      pursuing growth across single or multiple markets. We
+                      support planning, coordination and decision making at the
+                      front end of development projects, helping clients move
+                      forward with confidence and intention.
+                    </p>
+                    <p className="mt-4 text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
+                      This advisory role allows us to bring structure and
+                      clarity to complex initiatives without extending beyond
+                      what the project requires.
+                    </p>
+                  </div>
+                </motion.div>
+
+                {/* Entitlement and Permitting Support */}
+                <div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
+                  {/* Hover effect background */}
+                  <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
+                  <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  {/* Red accent line on hover */}
+                  <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
+                  <div className="relative z-10">
+                    <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl">
+                      Entitlement and Permitting Support
+                    </h3>
+                    <div className="relative mb-6 h-0.5 w-52 overflow-hidden bg-black">
+                      <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
+                    </div>
+                    <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
+                      Where appropriate, CRD assists clients in navigating
+                      entitlement and permitting processes. We work alongside
+                      local consultants, municipalities and project teams to
+                      help reduce friction and maintain momentum during planning
+                      and approval phases.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Design Coordination and Project Oversight */}
+                <motion.div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
+                  {/* Hover effect background */}
+                  <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
+                  <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  {/* Red accent line on hover */}
+                  <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
+                  <div className="relative z-10">
+                    <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl">
+                      Design Coordination and Project Oversight
+                    </h3>
+                    <div className="relative mb-6 h-0.5 w-52 overflow-hidden bg-black">
+                      <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
+                    </div>
+                    <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
+                      CRD coordinates with architects, engineers and project
+                      partners to ensure design decisions align with development
+                      strategy, budgets and timelines. Our involvement helps
+                      keep projects organized and aligned as they move from
+                      planning into execution.
+                    </p>
+                  </div>
+                </motion.div>
+
+                {/* Redevelopment and Adaptive Reuse */}
+                <div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
+                  {/* Hover effect background */}
+                  <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
+                  <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
+                  {/* Red accent line on hover */}
+                  <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
+                  <div className="relative z-10">
+                    <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl">
+                      Redevelopment and Adaptive Reuse
+                    </h3>
+                    <div className="relative mb-6 h-0.5 w-52 overflow-hidden bg-black">
+                      <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
+                    </div>
+                    <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
+                      Our experience includes redevelopment and adaptive reuse
+                      projects in complex environments where regulatory
+                      constraints, existing structures and community
+                      considerations must be carefully balanced. This work
+                      requires patience, local understanding and disciplined
+                      planning.
+                    </p>
+                  </div>
                 </div>
               </motion.div>
-
-              {/* Redevelopment and Adaptive Reuse */}
-              <div className="group relative overflow-hidden border-2 border-black bg-white p-6 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-8">
-                {/* Hover effect background */}
-                <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
-                <div className="absolute top-0 left-0 h-6 w-6 border-black border-t-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute top-0 right-0 h-6 w-6 border-black border-t-2 border-r-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute bottom-0 left-0 h-6 w-6 border-black border-b-2 border-l-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                <div className="absolute right-0 bottom-0 h-6 w-6 border-black border-r-2 border-b-2 opacity-20 transition-all duration-300 group-hover:border-brand-red-700 group-hover:opacity-100" />
-                {/* Red accent line on hover */}
-                <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
-                <div className="relative z-10">
-                  <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl">
-                    Redevelopment and Adaptive Reuse
-                  </h3>
-                  <div className="relative mb-6 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
-                    <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
-                  </div>
-                  <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
-                    Our experience includes redevelopment and adaptive reuse
-                    projects in complex environments where regulatory
-                    constraints, existing structures and community
-                    considerations must be carefully balanced. This work
-                    requires patience, local understanding and disciplined
-                    planning.
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Who We Support Section - Flowing text without boxes */}
-        <section className="bg-gray-50 py-12 sm:py-16 md:py-20">
-          <div className="container mx-auto max-w-6xl px-6">
-            <div className="mb-8 text-center sm:mb-12">
-              <h2 className="mb-6 font-bold font-display text-3xl text-black sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
-                Who We Support
-              </h2>
-              {/* Divider with red accent */}
-              <div className="mb-12 flex items-center justify-center">
-                <div className="relative h-1 w-52 bg-black">
-                  <div className="absolute inset-0 bg-brand-red-700 opacity-30" />
-                </div>
-              </div>
             </div>
-            <div className="mx-auto max-w-5xl">
-              <p className="mb-8 text-center text-base text-gray-700 leading-relaxed sm:mb-10 sm:text-lg md:text-2xl">
-                CRD works with a range of clients involved in development and
-                expansion, including:
-              </p>
-              <div className="mb-8 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
-                <div className="group flex items-start gap-2 sm:gap-3">
-                  <div className="mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-black transition-colors duration-300 group-hover:bg-brand-red-700 sm:h-6 sm:w-6">
-                    <span className="font-bold text-white text-xs sm:text-sm">
-                      •
+          </section>
+
+          {/* Who We Support Section - Flowing text without boxes */}
+          <section className="bg-gray-50 py-12 sm:py-16 md:py-20">
+            <div className="container mx-auto max-w-6xl px-6">
+              <div className="mb-8 text-center sm:mb-12">
+                <h2 className="mb-6 font-bold font-display text-3xl text-black sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
+                  Who We Support
+                </h2>
+                <div className="mb-12">
+                  <AnimatedUnderline width="w-full max-w-5xl" />
+                </div>
+              </div>
+              <div className="mx-auto max-w-5xl">
+                <p className="mb-8 text-center text-base text-gray-700 leading-relaxed sm:mb-10 sm:text-lg md:text-2xl">
+                  CRD works with a range of clients involved in development and
+                  expansion, including:
+                </p>
+                <div className="mb-8 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
+                  <div className="group flex items-start gap-2 sm:gap-3">
+                    <div className="mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-black transition-colors duration-300 group-hover:bg-brand-red-700 sm:h-6 sm:w-6">
+                      <span className="font-bold text-white text-xs sm:text-sm">
+                        •
+                      </span>
+                    </div>
+                    <span className="text-gray-700 text-sm leading-relaxed transition-colors duration-300 group-hover:text-black sm:text-base md:text-xl">
+                      Developers evaluating new markets or growth opportunities
                     </span>
                   </div>
-                  <span className="text-gray-700 text-sm leading-relaxed transition-colors duration-300 group-hover:text-black sm:text-base md:text-xl">
-                    Developers evaluating new markets or growth opportunities
-                  </span>
-                </div>
-                <div className="group flex items-start gap-2 sm:gap-3">
-                  <div className="mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-black transition-colors duration-300 group-hover:bg-brand-red-700 sm:h-6 sm:w-6">
-                    <span className="font-bold text-white text-xs sm:text-sm">
-                      •
+                  <div className="group flex items-start gap-2 sm:gap-3">
+                    <div className="mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-black transition-colors duration-300 group-hover:bg-brand-red-700 sm:h-6 sm:w-6">
+                      <span className="font-bold text-white text-xs sm:text-sm">
+                        •
+                      </span>
+                    </div>
+                    <span className="text-gray-700 text-sm leading-relaxed transition-colors duration-300 group-hover:text-black sm:text-base md:text-xl">
+                      Investors assessing site viability and long term potential
                     </span>
                   </div>
-                  <span className="text-gray-700 text-sm leading-relaxed transition-colors duration-300 group-hover:text-black sm:text-base md:text-xl">
-                    Investors assessing site viability and long term potential
-                  </span>
-                </div>
-                <div className="group flex items-start gap-2 sm:gap-3">
-                  <div className="mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-black transition-colors duration-300 group-hover:bg-brand-red-700 sm:h-6 sm:w-6">
-                    <span className="font-bold text-white text-xs sm:text-sm">
-                      •
+                  <div className="group flex items-start gap-2 sm:gap-3">
+                    <div className="mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-black transition-colors duration-300 group-hover:bg-brand-red-700 sm:h-6 sm:w-6">
+                      <span className="font-bold text-white text-xs sm:text-sm">
+                        •
+                      </span>
+                    </div>
+                    <span className="text-gray-700 text-sm leading-relaxed transition-colors duration-300 group-hover:text-black sm:text-base md:text-xl">
+                      Landowners planning future development or repositioning
                     </span>
                   </div>
-                  <span className="text-gray-700 text-sm leading-relaxed transition-colors duration-300 group-hover:text-black sm:text-base md:text-xl">
-                    Landowners planning future development or repositioning
-                  </span>
-                </div>
-                <div className="group flex items-start gap-2 sm:gap-3">
-                  <div className="mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-black transition-colors duration-300 group-hover:bg-brand-red-700 sm:h-6 sm:w-6">
-                    <span className="font-bold text-white text-xs sm:text-sm">
-                      •
+                  <div className="group flex items-start gap-2 sm:gap-3">
+                    <div className="mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-black transition-colors duration-300 group-hover:bg-brand-red-700 sm:h-6 sm:w-6">
+                      <span className="font-bold text-white text-xs sm:text-sm">
+                        •
+                      </span>
+                    </div>
+                    <span className="text-gray-700 text-sm leading-relaxed transition-colors duration-300 group-hover:text-black sm:text-base md:text-xl">
+                      Organizations pursuing multi location strategies
                     </span>
                   </div>
-                  <span className="text-gray-700 text-sm leading-relaxed transition-colors duration-300 group-hover:text-black sm:text-base md:text-xl">
-                    Organizations pursuing multi location strategies
-                  </span>
                 </div>
+                <p className="text-center text-base text-gray-700 leading-relaxed sm:text-lg md:text-xl">
+                  Our role adapts to the needs of each project and market.
+                </p>
               </div>
-              <p className="text-center text-base text-gray-700 leading-relaxed sm:text-lg md:text-xl">
-                Our role adapts to the needs of each project and market.
-              </p>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* How Our Development Process Works - Flowing design with red accents */}
-        <section className="py-12 sm:py-16 md:py-20">
-          <div className="container mx-auto max-w-6xl px-6">
-            <div className="mb-8 text-center sm:mb-12">
-              <h2 className="mb-6 font-bold font-display text-3xl text-black sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
-                How Our Development Process Works
-              </h2>
-              {/* Divider with red accent */}
-              <div className="mb-12 flex items-center justify-center">
-                <div className="relative h-1 w-52 bg-black">
-                  <div className="absolute inset-0 bg-brand-red-700 opacity-30" />
+          {/* How Our Development Process Works - Flowing design with red accents */}
+          <section className="py-12 sm:py-16 md:py-20">
+            <div className="container mx-auto max-w-6xl px-6">
+              <div className="mb-8 text-center sm:mb-12">
+                <h2 className="mb-6 font-bold font-display text-3xl text-black sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
+                  How Our Development Process Works
+                </h2>
+                <div className="mb-12">
+                  <AnimatedUnderline width="w-full max-w-5xl" />
+                </div>
+              </div>
+              <div className="mx-auto max-w-5xl space-y-12">
+                {/* Step 1 */}
+                <div className="group relative flex flex-col items-start gap-8 md:flex-row">
+                  {/* Red accent line on left */}
+                  <div className="absolute -top-4 -bottom-4 left-0 hidden w-2 bg-brand-red-700 opacity-25 transition-opacity duration-300 group-hover:opacity-50 md:-top-6 md:-bottom-6 md:block" />
+                  <div className="relative z-10 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-sm bg-black font-bold text-2xl text-white transition-colors duration-300 group-hover:bg-brand-red-700 md:text-3xl">
+                    1
+                  </div>
+                  <div className="relative flex-1 pl-8 md:pl-0">
+                    <h3 className="mb-4 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
+                      Discovery and Goals
+                    </h3>
+                    <p className="text-gray-700 text-lg leading-relaxed md:text-xl">
+                      We begin by understanding the project vision, objectives
+                      and constraints.
+                    </p>
+                    <div className="relative mt-6 h-0.5 w-52 overflow-hidden bg-black md:w-80 lg:w-96">
+                      <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step 2 */}
+                <div className="group relative flex flex-col items-start gap-8 md:flex-row">
+                  {/* Red accent line on left */}
+                  <div className="absolute -top-4 -bottom-4 left-0 hidden w-2 bg-brand-red-700 opacity-25 transition-opacity duration-300 group-hover:opacity-50 md:-top-6 md:-bottom-6 md:block" />
+                  <div className="relative z-10 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-sm bg-black font-bold text-2xl text-white transition-colors duration-300 group-hover:bg-brand-red-700 md:text-3xl">
+                    2
+                  </div>
+                  <div className="relative flex-1 pl-8 md:pl-0">
+                    <h3 className="mb-4 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
+                      Market and Site Evaluation
+                    </h3>
+                    <p className="text-gray-700 text-lg leading-relaxed md:text-xl">
+                      We assess location specific factors, market demand and
+                      development feasibility.
+                    </p>
+                    <div className="relative mt-6 h-0.5 w-52 overflow-hidden bg-black md:w-80 lg:w-96">
+                      <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step 3 */}
+                <div className="group relative flex flex-col items-start gap-8 md:flex-row">
+                  {/* Red accent line on left */}
+                  <div className="absolute -top-4 -bottom-4 left-0 hidden w-2 bg-brand-red-700 opacity-25 transition-opacity duration-300 group-hover:opacity-50 md:-top-6 md:-bottom-6 md:block" />
+                  <div className="relative z-10 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-sm bg-black font-bold text-2xl text-white transition-colors duration-300 group-hover:bg-brand-red-700 md:text-3xl">
+                    3
+                  </div>
+                  <div className="relative flex-1 pl-8 md:pl-0">
+                    <h3 className="mb-4 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
+                      Strategy and Planning
+                    </h3>
+                    <p className="text-gray-700 text-lg leading-relaxed md:text-xl">
+                      We align site selection, development approach and early
+                      stage planning.
+                    </p>
+                    <div className="relative mt-6 h-0.5 w-52 overflow-hidden bg-black md:w-80 lg:w-96">
+                      <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step 4 */}
+                <div className="group relative flex flex-col items-start gap-8 md:flex-row">
+                  {/* Red accent line on left */}
+                  <div className="absolute -top-4 -bottom-4 left-0 hidden w-2 bg-brand-red-700 opacity-25 transition-opacity duration-300 group-hover:opacity-50 md:-top-6 md:-bottom-6 md:block" />
+                  <div className="relative z-10 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-sm bg-black font-bold text-2xl text-white transition-colors duration-300 group-hover:bg-brand-red-700 md:text-3xl">
+                    4
+                  </div>
+                  <div className="relative flex-1 pl-8 md:pl-0">
+                    <h3 className="mb-4 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
+                      Coordination and Approvals
+                    </h3>
+                    <p className="text-gray-700 text-lg leading-relaxed md:text-xl">
+                      We support coordination with design teams and local
+                      stakeholders as needed.
+                    </p>
+                    <div className="relative mt-6 h-0.5 w-52 overflow-hidden bg-black md:w-80 lg:w-96">
+                      <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step 5 */}
+                <div className="group relative flex flex-col items-start gap-8 md:flex-row">
+                  {/* Red accent line on left */}
+                  <div className="absolute -top-4 -bottom-4 left-0 hidden w-2 bg-brand-red-700 opacity-25 transition-opacity duration-300 group-hover:opacity-50 md:-top-6 md:-bottom-6 md:block" />
+                  <div className="relative z-10 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-sm bg-black font-bold text-2xl text-white transition-colors duration-300 group-hover:bg-brand-red-700 md:text-3xl">
+                    5
+                  </div>
+                  <div className="relative flex-1 pl-8 md:pl-0">
+                    <h3 className="mb-4 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
+                      Execution Support
+                    </h3>
+                    <p className="text-gray-700 text-lg leading-relaxed md:text-xl">
+                      We remain involved to support informed decision making
+                      through delivery.
+                    </p>
+                    <div className="relative mt-6 h-0.5 w-52 overflow-hidden bg-black md:w-80 lg:w-96">
+                      <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-            <div className="mx-auto max-w-5xl space-y-12">
-              {/* Step 1 */}
-              <div className="group relative flex flex-col items-start gap-8 md:flex-row">
-                {/* Red accent line on left */}
-                <div className="absolute top-0 bottom-0 left-0 hidden w-1 bg-brand-red-700 opacity-20 transition-opacity duration-300 group-hover:opacity-40 md:block" />
-                <div className="relative z-10 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-sm bg-black font-bold text-2xl text-white transition-colors duration-300 group-hover:bg-brand-red-700 md:text-3xl">
-                  1
+          </section>
+
+          {/* Why CRD Section - Enhanced with red accents and hover effects */}
+          <section className="bg-gray-50 py-12 sm:py-16 md:py-20">
+            <div className="container mx-auto max-w-6xl px-6">
+              <div className="mb-8 text-center sm:mb-12">
+                <h2 className="mb-6 font-bold font-display text-3xl text-black sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
+                  Why CRD
+                </h2>
+                <div className="mb-12">
+                  <AnimatedUnderline width="w-full max-w-5xl" />
                 </div>
-                <div className="relative flex-1 pl-8 md:pl-0">
-                  <div className="relative mb-6 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
-                    <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
-                  </div>
-                  <h3 className="mb-4 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                    Discovery and Goals
+              </div>
+              <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+                {/* Pillar 1 */}
+                <div className="group relative border-black/10 border-b-2 pb-8 transition-colors duration-300 last:border-r-0 hover:border-brand-red-700 md:border-r-2 md:border-b-0 md:pr-8">
+                  <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
+                    Strategy First
                   </h3>
-                  <p className="text-gray-700 text-lg leading-relaxed md:text-xl">
-                    We begin by understanding the project vision, objectives and
-                    constraints.
+                  <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
+                    We focus on early stage clarity to reduce risk and protect
+                    long term value.
+                  </p>
+                </div>
+
+                {/* Pillar 2 */}
+                <motion.div className="group relative border-black/10 border-b-2 pb-8 transition-colors duration-300 last:border-r-0 hover:border-brand-red-700 md:border-r-2 md:border-b-0 md:pr-8">
+                  <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
+                    Experience That Translates
+                  </h3>
+                  <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
+                    Our approach is built on real world development experience
+                    applied thoughtfully across markets.
+                  </p>
+                </motion.div>
+
+                {/* Pillar 3 */}
+                <div className="group relative pb-8 transition-colors duration-300 hover:border-brand-red-700">
+                  <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
+                    Disciplined and Accountable
+                  </h3>
+                  <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
+                    Every recommendation is grounded in practicality,
+                    transparency and responsibility.
                   </p>
                 </div>
               </div>
+            </div>
+          </section>
 
-              {/* Step 2 */}
-              <div className="group relative flex flex-col items-start gap-8 md:flex-row">
-                {/* Red accent line on left */}
-                <div className="absolute top-0 bottom-0 left-0 hidden w-1 bg-brand-red-700 opacity-20 transition-opacity duration-300 group-hover:opacity-40 md:block" />
-                <div className="relative z-10 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-sm bg-black font-bold text-2xl text-white transition-colors duration-300 group-hover:bg-brand-red-700 md:text-3xl">
-                  2
-                </div>
-                <div className="relative flex-1 pl-8 md:pl-0">
-                  <div className="relative mb-6 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
-                    <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
-                  </div>
-                  <h3 className="mb-4 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                    Market and Site Evaluation
-                  </h3>
-                  <p className="text-gray-700 text-lg leading-relaxed md:text-xl">
-                    We assess location specific factors, market demand and
-                    development feasibility.
-                  </p>
+          {/* FAQ Section - Flowing design without boxes */}
+          <section className="py-12 sm:py-16 md:py-20">
+            <div className="container mx-auto max-w-6xl px-6">
+              <div className="mb-8 text-center sm:mb-12">
+                <h2 className="mb-6 font-bold font-display text-3xl text-black sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
+                  Frequently Asked Questions
+                </h2>
+                <div className="mb-12">
+                  <AnimatedUnderline width="w-full max-w-5xl" />
                 </div>
               </div>
-
-              {/* Step 3 */}
-              <div className="group relative flex flex-col items-start gap-8 md:flex-row">
-                {/* Red accent line on left */}
-                <div className="absolute top-0 bottom-0 left-0 hidden w-1 bg-brand-red-700 opacity-20 transition-opacity duration-300 group-hover:opacity-40 md:block" />
-                <div className="relative z-10 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-sm bg-black font-bold text-2xl text-white transition-colors duration-300 group-hover:bg-brand-red-700 md:text-3xl">
-                  3
-                </div>
-                <div className="relative flex-1 pl-8 md:pl-0">
-                  <div className="relative mb-6 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
-                    <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
-                  </div>
-                  <h3 className="mb-4 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                    Strategy and Planning
-                  </h3>
-                  <p className="text-gray-700 text-lg leading-relaxed md:text-xl">
-                    We align site selection, development approach and early
-                    stage planning.
-                  </p>
-                </div>
+              <div className="mx-auto max-w-5xl space-y-12">
+                {DEVELOPMENT_FAQS.map((faq, index) => (
+                  <FaqItem
+                    faq={faq}
+                    index={index}
+                    key={faq.q}
+                    reducedMotion={reducedMotion}
+                  />
+                ))}
               </div>
+            </div>
+          </section>
 
-              {/* Step 4 */}
-              <div className="group relative flex flex-col items-start gap-8 md:flex-row">
-                {/* Red accent line on left */}
-                <div className="absolute top-0 bottom-0 left-0 hidden w-1 bg-brand-red-700 opacity-20 transition-opacity duration-300 group-hover:opacity-40 md:block" />
-                <div className="relative z-10 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-sm bg-black font-bold text-2xl text-white transition-colors duration-300 group-hover:bg-brand-red-700 md:text-3xl">
-                  4
+          {/* Final CTA Section */}
+          <section className="bg-gray-50 py-12 sm:py-16 md:py-20">
+            <div className="container mx-auto max-w-6xl px-6">
+              <div className="text-center">
+                <h2 className="mb-4 font-bold font-display text-2xl text-black sm:mb-6 sm:text-3xl md:text-5xl lg:text-6xl">
+                  Let's Talk About Your Development Strategy
+                </h2>
+                <div className="mb-8 sm:mb-10">
+                  <AnimatedUnderline width="w-full max-w-5xl" />
                 </div>
-                <div className="relative flex-1 pl-8 md:pl-0">
-                  <div className="relative mb-6 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
-                    <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
-                  </div>
-                  <h3 className="mb-4 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                    Coordination and Approvals
-                  </h3>
-                  <p className="text-gray-700 text-lg leading-relaxed md:text-xl">
-                    We support coordination with design teams and local
-                    stakeholders as needed.
-                  </p>
-                </div>
-              </div>
-
-              {/* Step 5 */}
-              <div className="group relative flex flex-col items-start gap-8 md:flex-row">
-                {/* Red accent line on left */}
-                <div className="absolute top-0 bottom-0 left-0 hidden w-1 bg-brand-red-700 opacity-20 transition-opacity duration-300 group-hover:opacity-40 md:block" />
-                <div className="relative z-10 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-sm bg-black font-bold text-2xl text-white transition-colors duration-300 group-hover:bg-brand-red-700 md:text-3xl">
-                  5
-                </div>
-                <div className="relative flex-1 pl-8 md:pl-0">
-                  <div className="relative mb-6 h-1 w-12 overflow-hidden bg-black transition-all duration-300 group-hover:w-20">
-                    <div className="absolute inset-0 bg-brand-red-700 opacity-50" />
-                  </div>
-                  <h3 className="mb-4 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                    Execution Support
-                  </h3>
-                  <p className="text-gray-700 text-lg leading-relaxed md:text-xl">
-                    We remain involved to support informed decision making
-                    through delivery.
-                  </p>
+                <p className="mx-auto mb-8 max-w-5xl px-2 text-base text-gray-700 leading-relaxed sm:mb-10 sm:text-lg md:text-2xl">
+                  Whether you are evaluating sites, planning growth or preparing
+                  a project for execution, CRD can help you move forward with
+                  clarity and confidence.
+                </p>
+                <div className="flex flex-col justify-center gap-4 sm:flex-row">
+                  <a
+                    className="btn-primary inline-flex items-center justify-center rounded-none px-8 py-3 text-sm"
+                    href="mailto:hcicioni@crdred.com"
+                  >
+                    Discuss a Project
+                  </a>
+                  <a
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-none border-2 border-black bg-transparent px-8 py-3 font-copperplate-medium font-semibold text-black text-sm transition-all duration-300 hover:scale-105 hover:bg-black hover:text-white"
+                    href="mailto:hcicioni@crdred.com"
+                  >
+                    Contact Us
+                  </a>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Why CRD Section - Enhanced with red accents and hover effects */}
-        <section className="bg-gray-50 py-12 sm:py-16 md:py-20">
-          <div className="container mx-auto max-w-6xl px-6">
-            <div className="mb-8 text-center sm:mb-12">
-              <h2 className="mb-6 font-bold font-display text-3xl text-black sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
-                Why CRD
-              </h2>
-              {/* Divider with red accent */}
-              <div className="mb-12 flex items-center justify-center">
-                <div className="relative h-1 w-52 bg-black">
-                  <div className="absolute inset-0 bg-brand-red-700 opacity-30" />
-                </div>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-              {/* Pillar 1 */}
-              <div className="group relative border-black/10 border-b-2 pb-8 transition-colors duration-300 last:border-r-0 hover:border-brand-red-700 md:border-r-2 md:border-b-0 md:pr-8">
-                <div className="mb-6">
-                  <AnimatedUnderline width="w-16" delay={100} />
-                </div>
-                <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                  Strategy First
-                </h3>
-                <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
-                  We focus on early stage clarity to reduce risk and protect
-                  long term value.
-                </p>
-              </div>
-
-              {/* Pillar 2 */}
-              <motion.div
-                className="group relative border-black/10 border-b-2 pb-8 transition-colors duration-300 last:border-r-0 hover:border-brand-red-700 md:border-r-2 md:border-b-0 md:pr-8"
-                layout
-              >
-                <div className="mb-6">
-                  <AnimatedUnderline width="w-12" delay={200} />
-                </div>
-                <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                  Experience That Translates
-                </h3>
-                <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
-                  Our approach is built on real world development experience
-                  applied thoughtfully across markets.
-                </p>
-              </motion.div>
-
-              {/* Pillar 3 */}
-              <div className="group relative pb-8 transition-colors duration-300 hover:border-brand-red-700">
-                <div className="mb-6">
-                  <AnimatedUnderline width="w-16" delay={100} />
-                </div>
-                <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                  Disciplined and Accountable
-                </h3>
-                <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
-                  Every recommendation is grounded in practicality, transparency
-                  and responsibility.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ Section - Flowing design without boxes */}
-        <section className="py-12 sm:py-16 md:py-20">
-          <div className="container mx-auto max-w-6xl px-6">
-            <div className="mb-8 text-center sm:mb-12">
-              <h2 className="mb-6 font-bold font-display text-3xl text-black sm:mb-8 sm:text-4xl md:text-5xl lg:text-6xl">
-                Frequently Asked Questions
-              </h2>
-              {/* Divider with red accent */}
-              <div className="mb-12 flex items-center justify-center">
-                <div className="relative h-1 w-52 bg-black">
-                  <div className="absolute inset-0 bg-brand-red-700 opacity-30" />
-                </div>
-              </div>
-            </div>
-            <div className="mx-auto max-w-5xl space-y-12">
-              {/* FAQ 1 */}
-              <div className="group relative border-black/20 border-b-2 pb-8 transition-colors duration-300 hover:border-brand-red-700">
-                <div className="mb-6">
-                  <AnimatedUnderline width="w-12" delay={200} />
-                </div>
-                <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                  What types of development projects do you support
-                </h3>
-                <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
-                  We support a range of projects including mixed use, multi
-                  tenant, redevelopment, adaptive reuse and ground up
-                  developments.
-                </p>
-              </div>
-
-              {/* FAQ 2 */}
-              <div className="group relative border-black/20 border-b-2 pb-8 transition-colors duration-300 hover:border-brand-red-700">
-                <div className="mb-6">
-                  <AnimatedUnderline width="w-12" delay={200} />
-                </div>
-                <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                  Do you help with entitlements and permitting
-                </h3>
-                <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
-                  Yes. We assist clients in understanding and navigating
-                  entitlement and permitting processes in coordination with
-                  local municipalities and consultants.
-                </p>
-              </div>
-
-              {/* FAQ 3 */}
-              <div className="group relative border-black/20 border-b-2 pb-8 transition-colors duration-300 hover:border-brand-red-700">
-                <div className="mb-6">
-                  <AnimatedUnderline width="w-12" delay={200} />
-                </div>
-                <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                  Can you assist with redevelopment or adaptive reuse projects
-                </h3>
-                <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
-                  Yes. Our team has experience supporting redevelopment and
-                  adaptive reuse projects, particularly in Downtown Rogers and
-                  similar districts.
-                </p>
-              </div>
-
-              {/* FAQ 4 */}
-              <div className="group relative border-black/20 border-b-2 pb-8 transition-colors duration-300 hover:border-brand-red-700">
-                <div className="mb-6">
-                  <AnimatedUnderline width="w-12" delay={200} />
-                </div>
-                <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                  When should I involve CRD in my development project
-                </h3>
-                <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
-                  Ideally, as early as possible. Early involvement allows for
-                  better feasibility analysis, planning and risk management.
-                </p>
-              </div>
-
-              {/* FAQ 5 */}
-              <div className="group relative border-black/20 border-b-2 pb-8 transition-colors duration-300 hover:border-brand-red-700">
-                <div className="mb-6">
-                  <AnimatedUnderline width="w-12" delay={200} />
-                </div>
-                <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                  Do you work across all of Northwest Arkansas
-                </h3>
-                <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
-                  Yes. We work throughout Bentonville, Rogers, Springdale,
-                  Fayetteville and surrounding areas.
-                </p>
-              </div>
-
-              {/* FAQ 6 */}
-              <div className="group relative">
-                <div className="mb-6">
-                  <AnimatedUnderline width="w-12" delay={200} />
-                </div>
-                <h3 className="mb-6 font-bold text-2xl text-black transition-colors duration-300 group-hover:text-brand-red-700 md:text-3xl lg:text-4xl">
-                  Do you provide development services outside of Northwest
-                  Arkansas
-                </h3>
-                <p className="text-gray-700 text-lg leading-relaxed transition-colors duration-300 md:text-xl">
-                  Yes. While CRD is headquartered in Northwest Arkansas, we also
-                  support national clients through site selection services and
-                  strategic development advisory in multiple states. Our
-                  involvement is tailored to the needs of each project and
-                  market.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Final CTA Section */}
-        <section className="bg-gray-50 py-12 sm:py-16 md:py-20">
-          <div className="container mx-auto max-w-6xl px-6">
-            <div className="text-center">
-              <h2 className="mb-4 font-bold font-display text-2xl text-black sm:mb-6 sm:text-3xl md:text-5xl lg:text-6xl">
-                Let's Talk About Your Development Strategy
-              </h2>
-              {/* Divider with red accent */}
-              <div className="mb-8 flex items-center justify-center sm:mb-10">
-                <div className="relative h-1 w-52 bg-black">
-                  <div className="absolute inset-0 bg-brand-red-700 opacity-30" />
-                </div>
-              </div>
-              <p className="mx-auto mb-8 max-w-5xl px-2 text-base text-gray-700 leading-relaxed sm:mb-10 sm:text-lg md:text-2xl">
-                Whether you are evaluating sites, planning growth or preparing a
-                project for execution, CRD can help you move forward with
-                clarity and confidence.
-              </p>
-              <div className="flex flex-col justify-center gap-4 sm:flex-row">
-                <Link
-                  className="btn-primary inline-flex items-center justify-center rounded-none px-8 py-3 text-sm"
-                  href="/contact"
-                >
-                  Discuss a Project
-                </Link>
-                <Link
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-none border-2 border-black bg-transparent px-8 py-3 font-copperplate-medium font-semibold text-black text-sm transition-all duration-300 hover:scale-105 hover:bg-black hover:text-white"
-                  href="/contact"
-                >
-                  Contact Us
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
+          </section>
+        </motion.div>
       </main>
       <Footer />
     </>

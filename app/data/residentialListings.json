@@ -185,6 +185,7 @@
         "annualTaxAmount": "$1,922",
         "dateOnMarket": "10/28/2025"
       }
-    }
+    },
+    "archived": false
   }
 ]

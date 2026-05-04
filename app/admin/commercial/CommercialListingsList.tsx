@@ -145,7 +145,7 @@ export function CommercialListingsList({
             type="checkbox"
           />
           <span className="relative h-5 w-9 rounded-full bg-gray-200 transition-colors peer-checked:bg-black">
-            <span className="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4" />
+            <span className="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-gray-50 transition-transform peer-checked:translate-x-4" />
           </span>
           Show archived
         </label>
@@ -164,14 +164,14 @@ export function CommercialListingsList({
           {filteredListings.map((listing) => (
             <Card key={listing.id}>
               <CardHeader>
-                <div className="flex justify-center gap-2 mb-2">
+                <div className="mb-2 flex justify-center gap-2">
                   {listing.isLease ? (
                     <span className="rounded bg-blue-100 px-2 py-1 text-blue-800 text-xs">
-                      For Lease
+                      Lease
                     </span>
                   ) : (
                     <span className="rounded bg-green-100 px-2 py-1 text-green-800 text-xs">
-                      For Sale
+                      Sale
                     </span>
                   )}
                   {listing.archived && (
@@ -211,12 +211,13 @@ export function CommercialListingsList({
                   <p className="font-semibold text-lg">
                     {listing.isLease ? listing.leaseRate : listing.price}
                   </p>
-                  {listing.galleryImages && listing.galleryImages.length > 0 && (
-                    <p className="text-muted-foreground text-xs">
-                      {listing.galleryImages.length} gallery image
-                      {listing.galleryImages.length !== 1 ? "s" : ""}
-                    </p>
-                  )}
+                  {listing.galleryImages &&
+                    listing.galleryImages.length > 0 && (
+                      <p className="text-muted-foreground text-xs">
+                        {listing.galleryImages.length} gallery image
+                        {listing.galleryImages.length !== 1 ? "s" : ""}
+                      </p>
+                    )}
                 </div>
                 <div className="flex flex-col gap-2">
                   <Button
@@ -238,34 +239,34 @@ export function CommercialListingsList({
                   >
                     Edit Listing
                   </Button>
-                {listing.id.startsWith("commercial-test") ? (
-                  <Button
-                    className="w-full cursor-pointer bg-red-600 text-white hover:bg-red-700"
-                    disabled={isPending === listing.id}
-                    onClick={() => {
-                      handleDelete(listing.id);
-                    }}
-                    size="sm"
-                    variant="destructive"
-                  >
-                    {isPending === listing.id ? "Deleting..." : "Delete"}
-                  </Button>
-                ) : (
-                  <Button
-                    className="w-full cursor-pointer bg-purple-600 text-white hover:bg-purple-700"
-                    disabled={isPending === listing.id || listing.archived}
-                    onClick={() => {
-                      handleDelete(listing.id);
-                    }}
-                    size="sm"
-                  >
-                    {isPending === listing.id
-                      ? "Archiving..."
-                      : listing.archived
-                        ? "Archived"
-                        : "Archive"}
-                  </Button>
-                )}
+                  {listing.id.startsWith("commercial-test") ? (
+                    <Button
+                      className="w-full cursor-pointer bg-red-600 text-white hover:bg-red-700"
+                      disabled={isPending === listing.id}
+                      onClick={() => {
+                        handleDelete(listing.id);
+                      }}
+                      size="sm"
+                      variant="destructive"
+                    >
+                      {isPending === listing.id ? "Deleting..." : "Delete"}
+                    </Button>
+                  ) : (
+                    <Button
+                      className="w-full cursor-pointer bg-purple-600 text-white hover:bg-purple-700"
+                      disabled={isPending === listing.id || listing.archived}
+                      onClick={() => {
+                        handleDelete(listing.id);
+                      }}
+                      size="sm"
+                    >
+                      {isPending === listing.id
+                        ? "Archiving..."
+                        : listing.archived
+                          ? "Archived"
+                          : "Archive"}
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>

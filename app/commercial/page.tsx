@@ -1,12 +1,33 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getCommercialListings } from "@/app/admin/actions/commercialListings";
 import AnimatedUnderline from "@/components/AnimatedUnderline";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import { SITE_NAME } from "@/lib/site-config";
 import CommercialAfterListings from "./CommercialAfterListings";
 import CommercialHero from "./CommercialHero";
 import CommercialListings from "./CommercialListings";
 import { ListingsSkeleton } from "./ListingsSkeleton";
+
+const description =
+  "Browse commercial property for sale and for lease in Northwest Arkansas — retail, office, land, and investment opportunities from CRD Real Estate & Development.";
+
+export const metadata: Metadata = {
+  title: "Commercial Real Estate",
+  description,
+  alternates: { canonical: "/commercial" },
+  openGraph: {
+    title: `Commercial Real Estate | ${SITE_NAME}`,
+    description,
+    url: "/commercial",
+    type: "website",
+  },
+  twitter: {
+    title: `Commercial Real Estate | ${SITE_NAME}`,
+    description,
+  },
+};
 
 // Async component that fetches data inside Suspense boundary for proper streaming
 async function CommercialListingsSection() {
@@ -26,14 +47,14 @@ export default async function CommercialPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-white">
+      <main className="min-h-screen bg-gray-50">
         <CommercialHero />
 
         {/* Intro Section */}
         <section className="bg-gray-50 py-8 sm:py-10">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mb-8">
-              <AnimatedUnderline width="w-24" />
+              <AnimatedUnderline width="w-full max-w-5xl" />
             </div>
             <div className="prose prose-lg max-w-none">
               <p className="mb-8 text-black text-lg leading-relaxed md:text-xl">

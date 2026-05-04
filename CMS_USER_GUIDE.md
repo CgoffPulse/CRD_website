@@ -469,7 +469,7 @@ If you need assistance or have questions about using the CMS:
 - **Archived Listings**: Listings are now archived (soft delete) instead of permanently deleted, preserving data
 - **Show Archived Toggle**: New toggle switch to view archived listings with purple "Archived" badge
 - **Test Listing Generator**: Dev tool to quickly create test listings with comprehensive random data
-- **Commercial Listing Badges**: "For Sale" and "For Lease" badges displayed above listing titles (centered)
+- **Commercial Listing Badges**: "Sale" and "Lease" badges displayed above listing titles (centered)
 - **Auto-Populated Office Info**: Residential listings automatically include "CRD Real Estate & Development" and "479-445-4501"
 - **Improved Button Styling**: All buttons now have proper backgrounds and hover states
 - **Optimistic UI Updates**: Listings update immediately in the UI when archived or deleted

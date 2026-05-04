@@ -2,13 +2,13 @@
 
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { del, put } from "@vercel/blob";
+import { put } from "@vercel/blob";
 import {
   revalidatePath,
   revalidateTag,
-  updateTag,
   unstable_cache,
   unstable_noStore,
+  updateTag,
 } from "next/cache";
 import { cookies } from "next/headers";
 import sharp from "sharp";
@@ -301,7 +301,7 @@ export async function createCommercialListing(
     }
 
     const listings = await getCommercialListings(true);
-    const id = `commercial-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+    const id = `commercial-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
     let imageSrc: string | null = null;
     const galleryImageUrls: string[] = [];
@@ -344,7 +344,7 @@ export async function createCommercialListing(
         .webp({ quality: 85 })
         .toBuffer();
 
-      const filename = `commercial-${id}-gallery-${Date.now()}-${Math.random().toString(36).substring(2, 9)}.webp`;
+      const filename = `commercial-${id}-gallery-${Date.now()}-${Math.random().toString(36).slice(2, 9)}.webp`;
       const blob = await put(filename, processedImage, {
         access: "public",
         token: process.env.BLOB_READ_WRITE_TOKEN,
@@ -360,9 +360,20 @@ export async function createCommercialListing(
       bullets = bulletsStr.split("\n").filter((b) => b.trim());
     }
 
-    let propertyDetails: any = {};
+    let propertyDetails: CommercialPropertyDetails = {};
     try {
-      propertyDetails = JSON.parse(propertyDetailsStr);
+      const parsed: unknown = JSON.parse(propertyDetailsStr);
+      const validationResult =
+        commercialPropertyDetailsSchema.safeParse(parsed);
+      if (validationResult.success) {
+        propertyDetails = validationResult.data;
+      } else {
+        console.warn(
+          "Property details validation failed:",
+          validationResult.error.issues
+        );
+        propertyDetails = parsed as CommercialPropertyDetails;
+      }
     } catch {
       // Keep empty object if parsing fails
     }
@@ -499,7 +510,7 @@ export async function updateCommercialListing(
           .webp({ quality: 85 })
           .toBuffer();
 
-        const filename = `commercial-${id}-gallery-${Date.now()}-${Math.random().toString(36).substring(2, 9)}.webp`;
+        const filename = `commercial-${id}-gallery-${Date.now()}-${Math.random().toString(36).slice(2, 9)}.webp`;
         const blob = await put(filename, processedImage, {
           access: "public",
           token: process.env.BLOB_READ_WRITE_TOKEN,
@@ -516,10 +527,9 @@ export async function updateCommercialListing(
       bullets = bulletsStr.split("\n").filter((b) => b.trim());
     }
 
-    let propertyDetails: any = {};
+    let propertyDetails: CommercialPropertyDetails = {};
     try {
-      const parsed = JSON.parse(propertyDetailsStr);
-      // Validate with Zod v4 schema
+      const parsed: unknown = JSON.parse(propertyDetailsStr);
       const validationResult =
         commercialPropertyDetailsSchema.safeParse(parsed);
       if (validationResult.success) {
@@ -529,13 +539,11 @@ export async function updateCommercialListing(
           "Property details validation failed:",
           validationResult.error.issues
         );
-        // Use parsed data anyway but log the validation errors
-        propertyDetails = parsed;
+        propertyDetails = parsed as CommercialPropertyDetails;
       }
     } catch (parseError) {
-      // Fall back to existing property details if parsing fails
       console.warn("Failed to parse property details JSON:", parseError);
-      propertyDetails = existingListing.propertyDetails || {};
+      propertyDetails = existingListing.propertyDetails ?? {};
     }
 
     listings[listingIndex] = {
@@ -823,10 +831,10 @@ export async function createTestCommercialListing(): Promise<{
     const randomLeaseRate = isLease
       ? testLeaseRates[Math.floor(Math.random() * testLeaseRates.length)]
       : undefined;
-    const randomMls = `TEST-${Math.floor(Math.random() * 10000)}`;
+    const randomMls = `TEST-${Math.floor(Math.random() * 10_000)}`;
 
     const listings = await getCommercialListings(true);
-    const id = `commercial-test-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+    const id = `commercial-test-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
     // Add MLS to bullets
     const bulletsWithMls = [...testBullets, `MLS#: ${randomMls}`];
@@ -842,7 +850,7 @@ export async function createTestCommercialListing(): Promise<{
         exteriorFeatures: "Parking Lot, Signage Allowed",
       },
       details: {
-        parcelNumber: `TEST-${Math.floor(Math.random() * 100000)}`,
+        parcelNumber: `TEST-${Math.floor(Math.random() * 100_000)}`,
         specialConditions: "None",
         subdivision: "Commercial District",
       },

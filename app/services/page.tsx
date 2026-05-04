@@ -1,18 +1,33 @@
+import type { Metadata } from "next";
 import AnimatedUnderline from "@/components/AnimatedUnderline";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import { SITE_NAME } from "@/lib/site-config";
 
-export const metadata = {
-  title: "Development Services | CRD Real Estate & Development",
-  description:
-    "Providing end-to-end real estate development services, including site selection, entitlement, design coordination, and project management.",
+const description =
+  "End-to-end real estate development services — site selection, entitlements, design coordination, and project management from CRD in Northwest Arkansas.";
+
+export const metadata: Metadata = {
+  title: "Development Services",
+  description,
+  alternates: { canonical: "/services" },
+  openGraph: {
+    title: `Development Services | ${SITE_NAME}`,
+    description,
+    url: "/services",
+    type: "website",
+  },
+  twitter: {
+    title: `Development Services | ${SITE_NAME}`,
+    description,
+  },
 };
 
 export default function ServicesPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-white pt-32">
+      <main className="min-h-screen bg-gray-50 pt-32">
         <div className="container mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <div className="mb-8 text-center md:mb-12">
             <span className="mb-2 block font-semibold text-gray-600 text-sm uppercase tracking-wider">
@@ -22,7 +37,7 @@ export default function ServicesPage() {
               Focused Development. Elevated Community
             </h2>
             <div className="mb-8 md:mb-12">
-              <AnimatedUnderline width="w-24" />
+              <AnimatedUnderline width="w-full max-w-5xl" />
             </div>
           </div>
 
@@ -49,7 +64,7 @@ export default function ServicesPage() {
 
         <div className="border-gray-200 border-y bg-gray-50 py-12 sm:py-16">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="relative mx-auto mb-8 h-px w-20 bg-black">
+            <div className="relative mx-auto mb-8 h-0.5 w-20 bg-black">
               <div className="absolute inset-0 bg-brand-red-700 opacity-20" />
             </div>
             <blockquote className="mb-4 px-2 text-center font-semibold text-black text-lg italic leading-relaxed md:mb-6 md:text-2xl">

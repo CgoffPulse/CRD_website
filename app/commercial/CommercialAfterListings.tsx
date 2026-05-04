@@ -16,7 +16,7 @@ export default function CommercialAfterListings() {
             </h2>
             {/* Animated underline */}
             <div className="mb-10">
-              <AnimatedUnderline width="w-52" delay={200} />
+              <AnimatedUnderline delay={200} width="w-full max-w-5xl" />
             </div>
           </div>
           <div className="prose prose-lg mb-6 max-w-none sm:mb-8">
@@ -135,18 +135,18 @@ export default function CommercialAfterListings() {
             </div>
           </div>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Link
+            <a
               className="btn-primary inline-flex items-center justify-center rounded-none px-8 py-3 text-sm"
-              href="/contact"
+              href="mailto:hcicioni@crdred.com"
             >
               Discuss Your Project
-            </Link>
-            <Link
+            </a>
+            <a
               className="btn-secondary inline-flex items-center justify-center rounded-none px-8 py-3 text-sm"
-              href="/contact"
+              href="mailto:hcicioni@crdred.com"
             >
               Contact Our Commercial Team
-            </Link>
+            </a>
           </div>
         </div>
       </section>
@@ -160,14 +160,11 @@ export default function CommercialAfterListings() {
             </h2>
             {/* Divider with red accent */}
             <div className="mb-12">
-              <AnimatedUnderline width="w-52" />
+              <AnimatedUnderline width="w-full max-w-5xl" />
             </div>
           </div>
-          <motion.div className="grid grid-cols-1 gap-8 md:grid-cols-3" layout>
-            <motion.div
-              className="group relative overflow-hidden border-2 border-black bg-white p-8 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-10"
-              layout
-            >
+          <motion.div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            <motion.div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-8 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-10">
               {/* Hover effect background */}
               <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
 
@@ -181,13 +178,13 @@ export default function CommercialAfterListings() {
               <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
 
               <div className="relative z-10">
-                {/* Divider with red accent */}
-                <div className="mb-6">
-                  <AnimatedUnderline width="w-16" delay={100} />
-                </div>
-                <h3 className="mb-6 font-bold text-black text-lg transition-colors duration-300 group-hover:text-brand-red-700 md:text-xl lg:text-2xl">
+                <h3 className="mb-6 text-center font-bold text-black text-lg transition-colors duration-300 group-hover:text-brand-red-700 md:text-left md:text-xl lg:text-2xl">
                   Ownership-Level Insight
                 </h3>
+                {/* Divider with red accent */}
+                <div className="mb-6 flex justify-center md:justify-start">
+                  <AnimatedUnderline delay={100} width="w-64" />
+                </div>
                 <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
                   Our commercial team understands transactions from an owner and
                   investor perspective, not just a brokerage lens.
@@ -195,10 +192,7 @@ export default function CommercialAfterListings() {
               </div>
             </motion.div>
 
-            <motion.div
-              className="group relative overflow-hidden border-2 border-black bg-white p-8 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-10"
-              layout
-            >
+            <motion.div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-8 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-10">
               {/* Hover effect background */}
               <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
 
@@ -212,13 +206,13 @@ export default function CommercialAfterListings() {
               <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
 
               <div className="relative z-10">
-                {/* Divider with red accent */}
-                <div className="mb-6">
-                  <AnimatedUnderline width="w-12" delay={200} />
-                </div>
-                <h3 className="mb-6 font-bold text-black text-lg transition-colors duration-300 group-hover:text-brand-red-700 md:text-xl lg:text-2xl">
+                <h3 className="mb-6 text-center font-bold text-black text-lg transition-colors duration-300 group-hover:text-brand-red-700 md:text-left md:text-xl lg:text-2xl">
                   Local Market Knowledge
                 </h3>
+                {/* Divider with red accent */}
+                <div className="mb-6 flex justify-center md:justify-start">
+                  <AnimatedUnderline delay={200} width="w-64" />
+                </div>
                 <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
                   We operate daily across Northwest Arkansas and understand the
                   nuances of its submarkets and growth patterns.
@@ -226,7 +220,7 @@ export default function CommercialAfterListings() {
               </div>
             </motion.div>
 
-            <div className="group relative overflow-hidden border-2 border-black bg-white p-8 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-10">
+            <div className="group relative overflow-hidden border-2 border-black bg-gray-50 p-8 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl md:p-10">
               {/* Hover effect background */}
               <div className="absolute inset-0 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-5" />
 
@@ -240,13 +234,13 @@ export default function CommercialAfterListings() {
               <div className="absolute top-0 right-0 left-0 h-0.5 bg-brand-red-700 opacity-0 transition-opacity duration-300 group-hover:opacity-40" />
 
               <div className="relative z-10">
-                {/* Divider with red accent */}
-                <div className="mb-6">
-                  <AnimatedUnderline width="w-16" delay={100} />
-                </div>
-                <h3 className="mb-6 font-bold text-black text-lg transition-colors duration-300 group-hover:text-brand-red-700 md:text-xl lg:text-2xl">
+                <h3 className="mb-6 text-center font-bold text-black text-lg transition-colors duration-300 group-hover:text-brand-red-700 md:text-left md:text-xl lg:text-2xl">
                   Strategy Before Transactions
                 </h3>
+                {/* Divider with red accent */}
+                <div className="mb-6 flex justify-center md:justify-start">
+                  <AnimatedUnderline delay={100} width="w-64" />
+                </div>
                 <p className="text-base text-gray-700 leading-relaxed transition-colors duration-300 md:text-lg">
                   Every recommendation is built around clarity, positioning, and
                   long-term value.
@@ -285,7 +279,7 @@ export default function CommercialAfterListings() {
                 }}
                 prefetch={false}
               >
-                View For Sale
+                for sale
               </Link>
               <Link
                 className="btn-primary inline-flex items-center justify-center rounded-none px-8 py-3 text-sm"
@@ -302,14 +296,14 @@ export default function CommercialAfterListings() {
                 }}
                 prefetch={false}
               >
-                View for Lease
+                for lease
               </Link>
-              <Link
+              <a
                 className="btn-secondary inline-flex items-center justify-center rounded-none px-8 py-3 text-sm"
-                href="/contact"
+                href="mailto:hcicioni@crdred.com"
               >
                 Contact Us
-              </Link>
+              </a>
             </div>
           </div>
         </div>
