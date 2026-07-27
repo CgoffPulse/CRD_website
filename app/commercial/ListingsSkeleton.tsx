@@ -1,3 +1,5 @@
+const SKELETON_KEYS = ["a", "b", "c", "d", "e", "f"] as const;
+
 export function ListingsSkeleton() {
   return (
     <div className="space-y-16">
@@ -9,8 +11,8 @@ export function ListingsSkeleton() {
             <div className="mx-auto mb-6 h-4 w-96 animate-pulse rounded bg-gray-200" />
           </div>
           <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-3">
-            {[...new Array(6)].map((_, i) => (
-              <div className="animate-pulse" key={i}>
+            {SKELETON_KEYS.map((skeletonKey) => (
+              <div className="animate-pulse" key={skeletonKey}>
                 <div className="mb-4 aspect-video rounded bg-gray-200" />
                 <div className="mb-2 h-6 w-3/4 rounded bg-gray-200" />
                 <div className="mb-2 h-4 w-1/2 rounded bg-gray-200" />
@@ -29,8 +31,8 @@ export function ListingsSkeleton() {
             <div className="mx-auto mb-6 h-4 w-96 animate-pulse rounded bg-gray-200" />
           </div>
           <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-3">
-            {[...new Array(6)].map((_, i) => (
-              <div className="animate-pulse" key={i}>
+            {SKELETON_KEYS.map((skeletonKey) => (
+              <div className="animate-pulse" key={skeletonKey}>
                 <div className="mb-4 aspect-video rounded bg-gray-200" />
                 <div className="mb-2 h-6 w-3/4 rounded bg-gray-200" />
                 <div className="mb-2 h-4 w-1/2 rounded bg-gray-200" />

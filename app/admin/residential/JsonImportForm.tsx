@@ -3,6 +3,7 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -51,10 +52,10 @@ export function JsonImportForm() {
         const data = await response.json();
         setJsonText(JSON.stringify(data, null, 2));
       } else {
-        alert("Could not load example JSON file");
+        toast.error("Could not load example JSON file");
       }
     } catch (error) {
-      alert(
+      toast.error(
         "Error loading example JSON: " +
           (error instanceof Error ? error.message : "Unknown error")
       );

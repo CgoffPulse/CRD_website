@@ -20,6 +20,8 @@ import { updateEvent } from "../actions/events";
 import type { EventPoster } from "../types/eventPosters";
 import { groupEventPosters } from "../types/eventPosters";
 
+const NUMERIC_SUFFIX_REGEX = /\d+$/;
+
 const eventEditSchema = z.object({
   name: z
     .string({
@@ -40,6 +42,21 @@ interface UpdateState {
   error?: string;
   eventId?: string;
   success?: boolean;
+}
+
+interface PreviewImage {
+  id: string;
+  url: string;
+}
+
+// Stable, non-index React keys for the generated preview list.
+let previewKeySeed = 0;
+
+function toPreviewImages(urls: string[]): PreviewImage[] {
+  return urls.map((url) => {
+    previewKeySeed += 1;
+    return { id: `edit-preview-${previewKeySeed}`, url };
+  });
 }
 
 // React 19 pattern: useFormStatus in child component
@@ -72,7 +89,6 @@ export function EventEditForm({
   );
 
   // Determine if this is a multi-page event
-  const NUMERIC_SUFFIX_REGEX = /\d+$/;
   const baseId = event.id.replace(NUMERIC_SUFFIX_REGEX, "");
   const groupedEvents = groupEventPosters(allEvents);
   const eventGroup = groupedEvents.find((g) => {
@@ -85,7 +101,7 @@ export function EventEditForm({
   );
   const [replaceImages, setReplaceImages] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
-  const [previews, setPreviews] = useState<string[]>([]);
+  const [previews, setPreviews] = useState<PreviewImage[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [clientError, setClientError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -166,7 +182,7 @@ export function EventEditForm({
       });
 
       Promise.all(readers).then((results) => {
-        setPreviews(results);
+        setPreviews(toPreviewImages(results));
         setPreview(null);
       });
     }
@@ -198,9 +214,9 @@ export function EventEditForm({
       if (fileInputRef.current) {
         try {
           const dataTransfer = new DataTransfer();
-          Array.from(files).forEach((file) => {
+          for (const file of Array.from(files)) {
             dataTransfer.items.add(file);
-          });
+          }
           fileInputRef.current.files = dataTransfer.files;
         } catch (error) {
           console.warn("Could not set file input value:", error);
@@ -326,10 +342,13 @@ export function EventEditForm({
                         src={img.src}
                       />
                     ) : (
-                      <img
+                      <Image
                         alt={img.alt}
-                        className="h-full w-full object-cover"
+                        className="object-cover"
+                        fill
+                        sizes="(max-width: 768px) 50vw, 33vw"
                         src={img.src}
+                        unoptimized
                       />
                     )}
                   </div>
@@ -419,6 +438,7 @@ export function EventEditForm({
                   onDragOver={handleDragOver}
                   onDrop={handleDrop}
                   ref={dropZoneRef}
+                  role="none"
                 >
                   <input
                     accept="image/*"
@@ -455,10 +475,13 @@ export function EventEditForm({
                   <div className="mt-4">
                     <Label>Preview</Label>
                     <div className="relative mt-2 aspect-[3/4] w-full max-w-xs overflow-hidden rounded-lg border">
-                      <img
+                      <Image
                         alt="Preview"
-                        className="h-full w-full object-cover"
+                        className="object-cover"
+                        fill
+                        sizes="20rem"
                         src={preview}
+                        unoptimized
                       />
                     </div>
                   </div>
@@ -468,16 +491,19 @@ export function EventEditForm({
                   <div className="mt-4">
                     <Label>Previews ({previews.length})</Label>
                     <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-3">
-                      {previews.map((previewUrl, index) => {
+                      {previews.map((previewImage, index) => {
                         return (
                           <div
                             className="relative aspect-[3/4] w-full overflow-hidden rounded-lg border"
-                            key={index}
+                            key={previewImage.id}
                           >
-                            <img
+                            <Image
                               alt={`Preview ${index + 1}`}
-                              className="h-full w-full object-cover"
-                              src={previewUrl}
+                              className="object-cover"
+                              fill
+                              sizes="(max-width: 768px) 50vw, 33vw"
+                              src={previewImage.url}
+                              unoptimized
                             />
                           </div>
                         );

@@ -88,7 +88,7 @@ export function EditPromoDialog({
     {}
   );
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!alt.trim()) {
       return;
@@ -121,10 +121,13 @@ export function EditPromoDialog({
                   src={image.src}
                 />
               ) : (
-                <img
+                <Image
                   alt={image.alt}
-                  className="h-full w-full object-cover"
+                  className="object-cover"
+                  fill
+                  sizes="(max-width: 500px) 100vw, 500px"
                   src={image.src}
+                  unoptimized
                 />
               )}
             </div>

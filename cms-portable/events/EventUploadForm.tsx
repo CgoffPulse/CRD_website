@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   useActionState,
@@ -46,6 +47,21 @@ interface UploadState {
   success?: boolean;
 }
 
+interface PreviewImage {
+  id: string;
+  url: string;
+}
+
+// Stable, non-index React keys for the generated preview list.
+let previewKeySeed = 0;
+
+function toPreviewImages(urls: string[]): PreviewImage[] {
+  return urls.map((url) => {
+    previewKeySeed += 1;
+    return { id: `preview-${previewKeySeed}`, url };
+  });
+}
+
 // React 19 pattern: useFormStatus in child component
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -67,9 +83,11 @@ export function EventUploadForm() {
   );
   const [flyerType, setFlyerType] = useState<"single" | "multi">("single");
   const [preview, setPreview] = useState<string | null>(null);
-  const [previews, setPreviews] = useState<string[]>([]);
+  const [previews, setPreviews] = useState<PreviewImage[]>([]);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
-  const [uploadedImageUrls, setUploadedImageUrls] = useState<string[]>([]);
+  const [uploadedImageUrls, setUploadedImageUrls] = useState<PreviewImage[]>(
+    []
+  );
   const [clientError, setClientError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -121,7 +139,7 @@ export function EventUploadForm() {
         });
 
         Promise.all(readers).then((results) => {
-          setPreviews(results);
+          setPreviews(toPreviewImages(results));
           setPreview(null);
         });
       }
@@ -129,15 +147,14 @@ export function EventUploadForm() {
     [flyerType]
   );
 
-  const { getRootProps, getInputProps, acceptedFiles, isDragActive } =
-    useDropzone({
-      onDrop,
-      multiple: flyerType === "multi",
-      accept: {
-        "image/*": [".jpg", ".jpeg", ".png", ".webp", ".gif"],
-      },
-      maxSize: 10 * 1024 * 1024, // 10MB
-    });
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    multiple: flyerType === "multi",
+    accept: {
+      "image/*": [".jpg", ".jpeg", ".png", ".webp", ".gif"],
+    },
+    maxSize: 10 * 1024 * 1024, // 10MB
+  });
 
   // Handle successful upload
   useEffect(() => {
@@ -332,7 +349,14 @@ export function EventUploadForm() {
             <div className="space-y-2">
               <Label>Preview</Label>
               <div className="max-w-md overflow-hidden rounded-lg border">
-                <img alt="Preview" className="h-auto w-full" src={preview} />
+                <Image
+                  alt="Preview"
+                  className="h-auto w-full"
+                  height={1600}
+                  src={preview}
+                  unoptimized
+                  width={1200}
+                />
               </div>
             </div>
           )}
@@ -346,16 +370,19 @@ export function EventUploadForm() {
                   {previews.length > 1 ? "s" : ""})
                 </Label>
                 <div className="grid max-w-2xl grid-cols-2 gap-4">
-                  {previews.map((previewUrl, index) => {
+                  {previews.map((previewImage, index) => {
                     return (
                       <div
                         className="overflow-hidden rounded-lg border"
-                        key={index}
+                        key={previewImage.id}
                       >
-                        <img
+                        <Image
                           alt={`Preview ${index + 1}`}
                           className="h-auto w-full"
-                          src={previewUrl}
+                          height={1600}
+                          src={previewImage.url}
+                          unoptimized
+                          width={1200}
                         />
                         <p className="p-2 text-center text-muted-foreground text-xs">
                           Page {index + 1}
@@ -371,10 +398,13 @@ export function EventUploadForm() {
             <div className="space-y-2">
               <Label>Successfully Uploaded!</Label>
               <div className="max-w-md overflow-hidden rounded-lg border-2 border-green-500">
-                <img
+                <Image
                   alt="Uploaded"
                   className="h-auto w-full"
+                  height={1600}
                   src={uploadedImageUrl}
+                  unoptimized
+                  width={1200}
                 />
               </div>
             </div>
@@ -389,16 +419,19 @@ export function EventUploadForm() {
                   {uploadedImageUrls.length > 1 ? "s" : ""})
                 </Label>
                 <div className="grid max-w-2xl grid-cols-2 gap-4">
-                  {uploadedImageUrls.map((url, index) => {
+                  {uploadedImageUrls.map((uploadedImage, index) => {
                     return (
                       <div
                         className="overflow-hidden rounded-lg border-2 border-green-500"
-                        key={index}
+                        key={uploadedImage.id}
                       >
-                        <img
+                        <Image
                           alt={`Uploaded ${index + 1}`}
                           className="h-auto w-full"
-                          src={url}
+                          height={1600}
+                          src={uploadedImage.url}
+                          unoptimized
+                          width={1200}
                         />
                         <p className="p-2 text-center font-medium text-green-600 text-xs">
                           Page {index + 1}

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-export async function GET() {
+export function GET() {
   // Temporary debug endpoint - remove after fixing
   const passwordExists = !!process.env.CMS_PASSWORD;
   const passwordLength = process.env.CMS_PASSWORD?.length || 0;

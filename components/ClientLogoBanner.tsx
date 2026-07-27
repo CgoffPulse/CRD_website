@@ -2,6 +2,8 @@
 
 import { useRef } from "react";
 
+const MARQUEE_TRACKS = ["track-1", "track-2"] as const;
+
 export default function ClientLogoBanner() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -24,8 +26,15 @@ export default function ClientLogoBanner() {
     { name: "Northwest Arkansas", url: "https://northwestarkansas.org/" },
   ];
 
-  // Duplicate the clients array for seamless loop
-  const duplicatedClients = [...clients, ...clients];
+  // Duplicate the clients array for seamless loop. Each pass through the list
+  // renders the same clients again, so the key is namespaced per track to keep
+  // it stable and unique across the duplicated markup.
+  const duplicatedClients = MARQUEE_TRACKS.flatMap((track) =>
+    clients.map((client) => ({
+      ...client,
+      trackKey: `${track}-${client.name}`,
+    }))
+  );
 
   return (
     <section className="relative overflow-hidden bg-black py-16 md:py-20">
@@ -53,8 +62,11 @@ export default function ClientLogoBanner() {
               width: "max-content",
             }}
           >
-            {duplicatedClients.map((client, index) => (
-              <div className="flex items-center justify-center" key={index}>
+            {duplicatedClients.map((client) => (
+              <div
+                className="flex items-center justify-center"
+                key={client.trackKey}
+              >
                 {client.url ? (
                   <a
                     className="group flex items-center gap-2 whitespace-nowrap rounded-sm px-4 py-2 font-medium text-gray-400 text-sm tracking-wide transition-all duration-300 [text-shadow:0_1px_2px_rgba(0,0,0,0.3)] hover:bg-gray-50/5 hover:text-white md:text-base group-hover:[text-shadow:0_1px_3px_rgba(0,0,0,0.5)]"

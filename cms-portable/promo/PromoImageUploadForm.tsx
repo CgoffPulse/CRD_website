@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
@@ -53,7 +54,7 @@ export function PromoImageUploadForm() {
   const [isDragging, setIsDragging] = useState(false);
   const [clientError, setClientError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const dropZoneRef = useRef<HTMLDivElement>(null);
+  const dropZoneRef = useRef<HTMLButtonElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const handleFile = (file: File) => {
@@ -85,19 +86,19 @@ export function PromoImageUploadForm() {
     }
   };
 
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDragOver = (e: React.DragEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(true);
   };
 
-  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDragLeave = (e: React.DragEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = (e: React.DragEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
@@ -207,35 +208,28 @@ export function PromoImageUploadForm() {
 
           <div className="space-y-2">
             <Label htmlFor="image">Promo Image</Label>
-            <div
+            <input
+              accept="image/*"
+              className="hidden"
+              id="image"
+              name="image"
+              onChange={handleFileChange}
+              ref={fileInputRef}
+              required
+              type="file"
+            />
+            <button
               aria-label="Upload image file"
-              className={`rounded-lg border-2 border-dashed p-8 text-center transition-all duration-200 ${isDragging ? "scale-[1.02] border-primary bg-primary/10" : "border-muted-foreground/25"}cursor-pointer hover:border-primary/50 hover:bg-muted/50`}
+              className={`block w-full rounded-lg border-2 border-dashed p-8 text-center transition-all duration-200 ${isDragging ? "scale-[1.02] border-primary bg-primary/10" : "border-muted-foreground/25"}cursor-pointer hover:border-primary/50 hover:bg-muted/50`}
               onClick={() => {
                 fileInputRef.current?.click();
               }}
               onDragLeave={handleDragLeave}
               onDragOver={handleDragOver}
               onDrop={handleDrop}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  fileInputRef.current?.click();
-                }
-              }}
               ref={dropZoneRef}
-              role="button"
-              tabIndex={0}
+              type="button"
             >
-              <input
-                accept="image/*"
-                className="hidden"
-                id="image"
-                name="image"
-                onChange={handleFileChange}
-                ref={fileInputRef}
-                required
-                type="file"
-              />
               <div className="space-y-2">
                 <p className="font-medium text-sm">
                   {isDragging ? (
@@ -249,14 +243,27 @@ export function PromoImageUploadForm() {
                   PNG, WebP
                 </p>
               </div>
-            </div>
+            </button>
           </div>
 
           {preview && (
             <div className="space-y-2">
               <Label>Preview</Label>
               <div className="max-w-md overflow-hidden rounded-lg border">
-                <img alt="Preview" className="h-auto w-full" src={preview} />
+                {/*
+                  The preview is a data: URL of an as-yet-unmeasured file, so the
+                  width/height below are only placeholders to satisfy next/image.
+                  `aspect-auto` keeps the browser using the file's intrinsic
+                  aspect ratio, exactly as the previous <img> did.
+                */}
+                <Image
+                  alt="Preview"
+                  className="aspect-auto h-auto w-full"
+                  height={1600}
+                  src={preview}
+                  unoptimized
+                  width={1200}
+                />
               </div>
             </div>
           )}

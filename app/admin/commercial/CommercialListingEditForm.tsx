@@ -32,6 +32,142 @@ interface UpdateState {
   success?: boolean;
 }
 
+interface TemplateFields {
+  communityFeatures: string;
+  lotSize: string;
+  pricePerSqft: string;
+  propertyType: string;
+  specialFeatures: string;
+  squareFootage: string;
+  yearBuilt: string;
+}
+
+interface AdditionalBullet {
+  id: string;
+  value: string;
+}
+
+const YEAR_ONLY_REGEX = /^\d{4}$/;
+
+let additionalBulletSeed = 0;
+
+function createAdditionalBullet(value = ""): AdditionalBullet {
+  additionalBulletSeed += 1;
+  return { id: `bullet-${additionalBulletSeed}`, value };
+}
+
+function createEmptyTemplateFields(): TemplateFields {
+  return {
+    squareFootage: "",
+    propertyType: "",
+    yearBuilt: "",
+    lotSize: "",
+    communityFeatures: "",
+    specialFeatures: "",
+    pricePerSqft: "",
+  };
+}
+
+type TemplateSlotKey = Exclude<keyof TemplateFields, "pricePerSqft">;
+
+interface TemplateSlot {
+  format?: (trimmed: string) => string;
+  key: TemplateSlotKey;
+  matches: (trimmed: string) => boolean;
+}
+
+/**
+ * Positional heuristics used to map existing bullets back onto the template
+ * fields. Each slot is only considered while it is the next unfilled slot.
+ */
+const TEMPLATE_SLOTS: TemplateSlot[] = [
+  {
+    key: "squareFootage",
+    matches: (trimmed) => trimmed.includes("sq ft") || trimmed.includes("sqft"),
+  },
+  {
+    key: "propertyType",
+    matches: (trimmed) =>
+      trimmed.includes("property") ||
+      trimmed.includes("plex") ||
+      trimmed.includes("Office") ||
+      trimmed.includes("Retail"),
+  },
+  {
+    key: "yearBuilt",
+    matches: (trimmed) =>
+      trimmed.includes("Built in") || YEAR_ONLY_REGEX.test(trimmed),
+    format: (trimmed) =>
+      trimmed.includes("Built in") ? trimmed : `Built in ${trimmed}`,
+  },
+  {
+    key: "lotSize",
+    matches: (trimmed) =>
+      trimmed.includes("lot") ||
+      trimmed.includes("acres") ||
+      trimmed.includes("Square Feet"),
+  },
+  {
+    key: "communityFeatures",
+    matches: (trimmed) =>
+      trimmed.includes("Located in") || trimmed.includes("region"),
+  },
+  { key: "specialFeatures", matches: () => true },
+];
+
+function isPricePerSqftBullet(trimmed: string) {
+  return trimmed.includes("/sqft") || trimmed.includes("$/sqft");
+}
+
+// Parse existing bullets into template fields and additional bullets
+function parseBullets(bullets: string[], _mls: string) {
+  const template = createEmptyTemplateFields();
+  const additional: string[] = [];
+  let templateIndex = 0;
+
+  for (const bullet of bullets) {
+    const trimmed = bullet.trim();
+    if (trimmed.startsWith("MLS#:")) {
+      // Skip MLS# - handled separately
+      continue;
+    }
+
+    // Try to match to template positions (rough heuristic)
+    const slot = TEMPLATE_SLOTS[templateIndex];
+    if (slot?.matches(trimmed)) {
+      template[slot.key] = slot.format ? slot.format(trimmed) : trimmed;
+      templateIndex++;
+    } else if (isPricePerSqftBullet(trimmed)) {
+      template.pricePerSqft = trimmed;
+    } else {
+      additional.push(trimmed);
+    }
+  }
+
+  return { template, additional: additional.filter((b) => b.length > 0) };
+}
+
+/** Template bullets, in the order they are rendered on the listing. */
+const TEMPLATE_BULLET_ORDER = [
+  "squareFootage",
+  "propertyType",
+  "yearBuilt",
+  "lotSize",
+  "communityFeatures",
+  "specialFeatures",
+] as const;
+
+function collectTemplateBullets(fields: TemplateFields): string[] {
+  const bullets: string[] = [];
+  for (const key of TEMPLATE_BULLET_ORDER) {
+    const value = fields[key].trim();
+    if (value) {
+      bullets.push(value);
+    }
+  }
+  return bullets;
+}
+
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
@@ -63,82 +199,14 @@ export function CommercialListingEditForm({
     listing.galleryImages || []
   );
 
-  // Parse existing bullets into template fields and additional bullets
-  const parseBullets = (bullets: string[], _mls: string) => {
-    const template = {
-      squareFootage: "",
-      propertyType: "",
-      yearBuilt: "",
-      lotSize: "",
-      communityFeatures: "",
-      specialFeatures: "",
-      pricePerSqft: "",
-    };
-    const additional: string[] = [];
-    let templateIndex = 0;
-
-    bullets.forEach((bullet) => {
-      const trimmed = bullet.trim();
-      if (trimmed.startsWith("MLS#:")) {
-        // Skip MLS# - handled separately
-        return;
-      }
-
-      // Try to match to template positions (rough heuristic)
-      if (
-        templateIndex === 0 &&
-        (trimmed.includes("sq ft") || trimmed.includes("sqft"))
-      ) {
-        template.squareFootage = trimmed;
-        templateIndex++;
-      } else if (
-        templateIndex === 1 &&
-        (trimmed.includes("property") ||
-          trimmed.includes("plex") ||
-          trimmed.includes("Office") ||
-          trimmed.includes("Retail"))
-      ) {
-        template.propertyType = trimmed;
-        templateIndex++;
-      } else if (
-        templateIndex === 2 &&
-        (trimmed.includes("Built in") || /^\d{4}$/.test(trimmed))
-      ) {
-        template.yearBuilt = trimmed.includes("Built in")
-          ? trimmed
-          : `Built in ${trimmed}`;
-        templateIndex++;
-      } else if (
-        templateIndex === 3 &&
-        (trimmed.includes("lot") ||
-          trimmed.includes("acres") ||
-          trimmed.includes("Square Feet"))
-      ) {
-        template.lotSize = trimmed;
-        templateIndex++;
-      } else if (
-        templateIndex === 4 &&
-        (trimmed.includes("Located in") || trimmed.includes("region"))
-      ) {
-        template.communityFeatures = trimmed;
-        templateIndex++;
-      } else if (templateIndex === 5 && templateIndex < 7) {
-        template.specialFeatures = trimmed;
-        templateIndex++;
-      } else if (trimmed.includes("/sqft") || trimmed.includes("$/sqft")) {
-        template.pricePerSqft = trimmed;
-      } else {
-        additional.push(trimmed);
-      }
-    });
-
-    return { template, additional: additional.filter((b) => b.length > 0) };
-  };
-
   const parsed = parseBullets(listing.bullets, listing.mlsNumber || "");
   const [templateFields, setTemplateFields] = useState(parsed.template);
-  const [additionalBullets, setAdditionalBullets] = useState(
-    parsed.additional.length > 0 ? parsed.additional : [""]
+  const [additionalBullets, setAdditionalBullets] = useState<
+    AdditionalBullet[]
+  >(() =>
+    parsed.additional.length > 0
+      ? parsed.additional.map((value) => createAdditionalBullet(value))
+      : [createAdditionalBullet()]
   );
 
   const [mlsNumber, setMlsNumber] = useState<string>(listing.mlsNumber || "");
@@ -196,17 +264,19 @@ export function CommercialListingEditForm({
   });
 
   const addAdditionalBullet = () => {
-    setAdditionalBullets([...additionalBullets, ""]);
+    setAdditionalBullets([...additionalBullets, createAdditionalBullet()]);
   };
 
-  const removeAdditionalBullet = (index: number) => {
-    setAdditionalBullets(additionalBullets.filter((_, i) => i !== index));
+  const removeAdditionalBullet = (id: string) => {
+    setAdditionalBullets(additionalBullets.filter((item) => item.id !== id));
   };
 
-  const updateAdditionalBullet = (index: number, value: string) => {
-    const newBullets = [...additionalBullets];
-    newBullets[index] = value;
-    setAdditionalBullets(newBullets);
+  const updateAdditionalBullet = (id: string, value: string) => {
+    setAdditionalBullets(
+      additionalBullets.map((item) =>
+        item.id === id ? { ...item, value } : item
+      )
+    );
   };
 
   const handleMlsNumberChange = (value: string) => {
@@ -215,26 +285,8 @@ export function CommercialListingEditForm({
 
   // Build final bullets array from template fields + MLS# + additional bullets
   const buildBulletsArray = (): string[] => {
-    const bullets: string[] = [];
+    const bullets: string[] = collectTemplateBullets(templateFields);
 
-    if (templateFields.squareFootage.trim()) {
-      bullets.push(templateFields.squareFootage.trim());
-    }
-    if (templateFields.propertyType.trim()) {
-      bullets.push(templateFields.propertyType.trim());
-    }
-    if (templateFields.yearBuilt.trim()) {
-      bullets.push(templateFields.yearBuilt.trim());
-    }
-    if (templateFields.lotSize.trim()) {
-      bullets.push(templateFields.lotSize.trim());
-    }
-    if (templateFields.communityFeatures.trim()) {
-      bullets.push(templateFields.communityFeatures.trim());
-    }
-    if (templateFields.specialFeatures.trim()) {
-      bullets.push(templateFields.specialFeatures.trim());
-    }
     if (mlsNumber.trim()) {
       bullets.push(`MLS#: ${mlsNumber.trim()}`);
     }
@@ -243,11 +295,11 @@ export function CommercialListingEditForm({
     }
 
     // Add additional bullets
-    additionalBullets.forEach((bullet) => {
-      if (bullet.trim()) {
-        bullets.push(bullet.trim());
+    for (const bullet of additionalBullets) {
+      if (bullet.value.trim()) {
+        bullets.push(bullet.value.trim());
       }
-    });
+    }
 
     return bullets;
   };
@@ -492,18 +544,18 @@ export function CommercialListingEditForm({
                 Add any additional bullet point features below.
               </p>
               {additionalBullets.map((bullet, index) => (
-                <div className="flex gap-2" key={index}>
+                <div className="flex gap-2" key={bullet.id}>
                   <Input
                     className="bg-background text-foreground"
                     onChange={(e) =>
-                      updateAdditionalBullet(index, e.target.value)
+                      updateAdditionalBullet(bullet.id, e.target.value)
                     }
                     placeholder={`Additional feature ${index + 1}`}
-                    value={bullet}
+                    value={bullet.value}
                   />
                   {additionalBullets.length > 1 && (
                     <Button
-                      onClick={() => removeAdditionalBullet(index)}
+                      onClick={() => removeAdditionalBullet(bullet.id)}
                       type="button"
                       variant="outline"
                     >
@@ -539,10 +591,13 @@ export function CommercialListingEditForm({
                 })}
               />
               {coverPreview ? (
-                <img
+                <Image
                   alt="Preview"
-                  className="mx-auto max-h-48 rounded"
+                  className="mx-auto h-auto max-h-48 w-auto rounded"
+                  height={192}
                   src={coverPreview}
+                  unoptimized
+                  width={192}
                 />
               ) : (
                 <p className="text-muted-foreground text-sm">
@@ -575,7 +630,7 @@ export function CommercialListingEditForm({
             {galleryPreviews.length > 0 && (
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {galleryPreviews.map((preview, index) => (
-                  <div className="relative aspect-square w-full" key={index}>
+                  <div className="relative aspect-square w-full" key={preview}>
                     <Image
                       alt={`Preview ${index + 1}`}
                       className="rounded object-cover"

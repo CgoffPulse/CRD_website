@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { deleteEvent, toggleForceGoLive } from "../actions/events";
 import { getDaysUntilGoLive, shouldShowEvent } from "../lib/eventUtils";
 import type { EventPoster } from "../types/eventPosters";
@@ -21,8 +23,19 @@ interface EventsListProps {
   events: EventPoster[];
 }
 
+function getForceGoLiveLabel(isUpdating: boolean, isForceGoLive: boolean) {
+  if (isUpdating) {
+    return "Updating...";
+  }
+  if (isForceGoLive) {
+    return "Disable Force Go Live";
+  }
+  return "Force Go Live Now";
+}
+
 export function EventsList({ events }: EventsListProps) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [isPending, setIsPending] = useState<string | null>(null);
   const [_deletingId, setDeletingId] = useState<string | null>(null);
   const [editingEvent, setEditingEvent] = useState<EventPoster | null>(null);
@@ -31,11 +44,14 @@ export function EventsList({ events }: EventsListProps) {
   );
 
   const handleDelete = async (eventId: string) => {
-    if (
-      !confirm(
-        "Are you sure you want to delete this event? This action cannot be undone."
-      )
-    ) {
+    const confirmed = await confirm({
+      confirmLabel: "Delete",
+      description:
+        "Are you sure you want to delete this event? This action cannot be undone.",
+      destructive: true,
+      title: "Delete event",
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -47,11 +63,11 @@ export function EventsList({ events }: EventsListProps) {
       if (result.success) {
         router.refresh();
       } else {
-        alert(result.error || "Failed to delete event");
+        toast.error(result.error || "Failed to delete event");
         setIsPending(null);
       }
     } catch (_error) {
-      alert("An error occurred while deleting the event");
+      toast.error("An error occurred while deleting the event");
       setIsPending(null);
     } finally {
       setDeletingId(null);
@@ -68,10 +84,10 @@ export function EventsList({ events }: EventsListProps) {
       if (result.success) {
         router.refresh();
       } else {
-        alert(result.error || "Failed to toggle force go live");
+        toast.error(result.error || "Failed to toggle force go live");
       }
     } catch (_error) {
-      alert("An error occurred while toggling force go live");
+      toast.error("An error occurred while toggling force go live");
     } finally {
       setForceGoLivePending(null);
     }
@@ -99,7 +115,7 @@ export function EventsList({ events }: EventsListProps) {
   const queued: typeof groupedEvents = [];
   const past: typeof groupedEvents = [];
 
-  groupedEvents.forEach((group) => {
+  for (const group of groupedEvents) {
     const firstEvent = group.posters[0];
     const eventDate = new Date(group.eventDate);
     eventDate.setHours(0, 0, 0, 0);
@@ -117,7 +133,7 @@ export function EventsList({ events }: EventsListProps) {
       // Queued events (not yet within goLiveDays period)
       queued.push(group);
     }
-  });
+  }
 
   // Helper to render event card
   const renderEventCard = (
@@ -168,10 +184,13 @@ export function EventsList({ events }: EventsListProps) {
                 src={firstEvent.src}
               />
             ) : (
-              <img
+              <Image
                 alt={firstEvent.alt}
-                className="h-full w-full object-cover"
+                className="object-cover"
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 src={firstEvent.src}
+                unoptimized
               />
             )}
           </div>
@@ -186,11 +205,10 @@ export function EventsList({ events }: EventsListProps) {
                 size="sm"
                 variant={isForceGoLive ? "default" : "secondary"}
               >
-                {forceGoLivePending === firstEvent.id
-                  ? "Updating..."
-                  : isForceGoLive
-                    ? "Disable Force Go Live"
-                    : "Force Go Live Now"}
+                {getForceGoLiveLabel(
+                  forceGoLivePending === firstEvent.id,
+                  isForceGoLive
+                )}
               </Button>
             )}
             <Button

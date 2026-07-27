@@ -240,6 +240,154 @@ async function saveResidentialListings(
   }
 }
 
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const COVER_IMAGE_TOO_LARGE_ERROR = "Cover image size must be less than 10MB";
+
+// Auto-populated office info
+const LISTING_OFFICE = "CRD Real Estate & Development";
+const LISTING_OFFICE_PHONE = "479-445-4501";
+
+interface ListingAgent {
+  email?: string;
+  name: string;
+  phone?: string;
+}
+
+interface ResidentialListingFormFields {
+  agentsStr: string;
+  bulletsStr: string;
+  coverImage: File | null;
+  description: string;
+  galleryImages: File[];
+  location: string;
+  mlsNumber: string;
+  price: string;
+  propertyDetailsStr: string;
+  title: string;
+}
+
+// Read the listing fields shared by the create and update forms
+function readResidentialListingForm(
+  formData: FormData
+): ResidentialListingFormFields {
+  return {
+    title: formData.get("title") as string,
+    price: formData.get("price") as string,
+    location: formData.get("location") as string,
+    description: (formData.get("description") as string) || "",
+    mlsNumber: (formData.get("mlsNumber") as string) || "",
+    bulletsStr: (formData.get("bullets") as string) || "[]",
+    propertyDetailsStr: (formData.get("propertyDetails") as string) || "{}",
+    agentsStr: (formData.get("agents") as string) || "[]",
+    coverImage: formData.get("coverImage") as File | null,
+    galleryImages: formData
+      .getAll("galleryImages")
+      .filter((img) => img instanceof File && img.size > 0) as File[],
+  };
+}
+
+// Resize/convert an upload and store it in blob storage, returning its URL
+async function uploadListingImage(
+  image: File,
+  filename: string
+): Promise<string> {
+  const imageBuffer = Buffer.from(await image.arrayBuffer());
+  const processedImage = await sharp(imageBuffer)
+    .resize(1200, 800, { fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 85 })
+    .toBuffer();
+
+  const blob = await put(filename, processedImage, {
+    access: "public",
+    token: process.env.BLOB_READ_WRITE_TOKEN,
+    contentType: "image/webp",
+  });
+
+  return blob.url;
+}
+
+// Upload every gallery image that is within the size limit, skipping the rest
+async function uploadGalleryImages(
+  images: File[],
+  id: string
+): Promise<string[]> {
+  const urls: string[] = [];
+
+  for (const image of images) {
+    if (image.size > MAX_IMAGE_BYTES) {
+      continue;
+    }
+
+    const filename = `residential-${id}-gallery-${Date.now()}-${Math.random().toString(36).slice(2, 9)}.webp`;
+    urls.push(await uploadListingImage(image, filename));
+  }
+
+  return urls;
+}
+
+function parseBullets(bulletsStr: string): string[] {
+  try {
+    return JSON.parse(bulletsStr);
+  } catch {
+    return bulletsStr.split("\n").filter((b) => b.trim());
+  }
+}
+
+// Validate parsed property details, falling back to the raw object on failure
+function validateResidentialPropertyDetails(
+  parsed: unknown
+): ResidentialPropertyDetails {
+  const validationResult = residentialPropertyDetailsSchema.safeParse(parsed);
+
+  if (validationResult.success) {
+    return validationResult.data;
+  }
+
+  console.warn(
+    "Property details validation failed:",
+    validationResult.error.issues
+  );
+  return parsed as ResidentialPropertyDetails;
+}
+
+// The listing fields written by both create and update
+function buildResidentialListingPayload({
+  fields,
+  id,
+  imageSrc,
+  bullets,
+  agents,
+  galleryImageUrls,
+  propertyDetails,
+}: {
+  fields: ResidentialListingFormFields;
+  id: string;
+  imageSrc: string | null;
+  bullets: string[];
+  agents: ListingAgent[];
+  galleryImageUrls: string[];
+  propertyDetails: ResidentialPropertyDetails;
+}) {
+  const { title, price, location, description, mlsNumber } = fields;
+
+  return {
+    title,
+    price,
+    location,
+    imageSrc,
+    description: description || undefined,
+    bullets,
+    href: `/residential/listings/${id}`,
+    mlsNumber: mlsNumber || undefined,
+    agents: agents.length > 0 ? agents : undefined,
+    office: LISTING_OFFICE || undefined,
+    officePhone: LISTING_OFFICE_PHONE || undefined,
+    galleryImages: galleryImageUrls.length > 0 ? galleryImageUrls : undefined,
+    propertyDetails:
+      Object.keys(propertyDetails).length > 0 ? propertyDetails : undefined,
+  };
+}
+
 // Create new residential listing
 export async function createResidentialListing(
   _prevState: { success?: boolean; error?: string; listingId?: string },
@@ -262,25 +410,9 @@ export async function createResidentialListing(
   }
 
   try {
-    const title = formData.get("title") as string;
-    const price = formData.get("price") as string;
-    const location = formData.get("location") as string;
-    const description = (formData.get("description") as string) || "";
-    const mlsNumber = (formData.get("mlsNumber") as string) || "";
-    // Auto-populate office info
-    const office = "CRD Real Estate & Development";
-    const officePhone = "479-445-4501";
-    const bulletsStr = (formData.get("bullets") as string) || "[]";
-    const propertyDetailsStr =
-      (formData.get("propertyDetails") as string) || "{}";
-    const agentsStr = (formData.get("agents") as string) || "[]";
+    const fields = readResidentialListingForm(formData);
 
-    const coverImage = formData.get("coverImage") as File | null;
-    const galleryImages = formData
-      .getAll("galleryImages")
-      .filter((img) => img instanceof File && img.size > 0) as File[];
-
-    if (!(title && price && location)) {
+    if (!(fields.title && fields.price && fields.location)) {
       return {
         success: false,
         error: "Title, price, and location are required",
@@ -290,104 +422,55 @@ export async function createResidentialListing(
     const listings = await getResidentialListings(true);
     const id = `residential-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
-    let imageSrc: string | null = null;
-    const galleryImageUrls: string[] = [];
-
     // Upload cover image
-    if (coverImage && coverImage.size > 0) {
-      const maxSize = 10 * 1024 * 1024;
-      if (coverImage.size > maxSize) {
-        return {
-          success: false,
-          error: "Cover image size must be less than 10MB",
-        };
-      }
-
-      const imageBuffer = Buffer.from(await coverImage.arrayBuffer());
-      const processedImage = await sharp(imageBuffer)
-        .resize(1200, 800, { fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 85 })
-        .toBuffer();
-
-      const filename = `residential-${id}-cover.webp`;
-      const blob = await put(filename, processedImage, {
-        access: "public",
-        token: process.env.BLOB_READ_WRITE_TOKEN,
-        contentType: "image/webp",
-      });
-      imageSrc = blob.url;
+    const { coverImage } = fields;
+    const hasCoverImage = coverImage !== null && coverImage.size > 0;
+    if (hasCoverImage && coverImage.size > MAX_IMAGE_BYTES) {
+      return {
+        success: false,
+        error: COVER_IMAGE_TOO_LARGE_ERROR,
+      };
     }
+
+    const imageSrc = hasCoverImage
+      ? await uploadListingImage(coverImage, `residential-${id}-cover.webp`)
+      : null;
 
     // Upload gallery images
-    for (const image of galleryImages) {
-      const maxSize = 10 * 1024 * 1024;
-      if (image.size > maxSize) {
-        continue;
-      }
+    const galleryImageUrls = await uploadGalleryImages(
+      fields.galleryImages,
+      id
+    );
 
-      const imageBuffer = Buffer.from(await image.arrayBuffer());
-      const processedImage = await sharp(imageBuffer)
-        .resize(1200, 800, { fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 85 })
-        .toBuffer();
-
-      const filename = `residential-${id}-gallery-${Date.now()}-${Math.random().toString(36).slice(2, 9)}.webp`;
-      const blob = await put(filename, processedImage, {
-        access: "public",
-        token: process.env.BLOB_READ_WRITE_TOKEN,
-        contentType: "image/webp",
-      });
-      galleryImageUrls.push(blob.url);
-    }
-
-    let bullets: string[] = [];
-    try {
-      bullets = JSON.parse(bulletsStr);
-    } catch {
-      bullets = bulletsStr.split("\n").filter((b) => b.trim());
-    }
+    const bullets = parseBullets(fields.bulletsStr);
 
     let propertyDetails: ResidentialPropertyDetails = {};
     try {
-      const parsed: unknown = JSON.parse(propertyDetailsStr);
-      const validationResult =
-        residentialPropertyDetailsSchema.safeParse(parsed);
-      if (validationResult.success) {
-        propertyDetails = validationResult.data;
-      } else {
-        console.warn(
-          "Property details validation failed:",
-          validationResult.error.issues
-        );
-        propertyDetails = parsed as ResidentialPropertyDetails;
-      }
+      propertyDetails = validateResidentialPropertyDetails(
+        JSON.parse(fields.propertyDetailsStr)
+      );
     } catch {
       // Keep empty object if parsing fails
     }
 
-    let agents: Array<{ name: string; email?: string; phone?: string }> = [];
+    let agents: ListingAgent[] = [];
     try {
-      agents = JSON.parse(agentsStr);
+      agents = JSON.parse(fields.agentsStr);
     } catch {
       // Keep empty array if parsing fails
     }
 
     const newListing: ResidentialListing = {
       id,
-      title,
-      price,
-      location,
-      imageSrc,
-      description: description || undefined,
-      bullets,
-      href: `/residential/listings/${id}`,
-      mlsNumber: mlsNumber || undefined,
-      agents: agents.length > 0 ? agents : undefined,
-      office: office || undefined,
-      officePhone: officePhone || undefined,
-      galleryImages: galleryImageUrls.length > 0 ? galleryImageUrls : undefined,
-      propertyDetails:
-        Object.keys(propertyDetails).length > 0 ? propertyDetails : undefined,
+      ...buildResidentialListingPayload({
+        fields,
+        id,
+        imageSrc,
+        bullets,
+        agents,
+        galleryImageUrls,
+        propertyDetails,
+      }),
       archived: false,
     };
 
@@ -443,128 +526,64 @@ export async function updateResidentialListing(
     }
 
     const existingListing = listings[listingIndex];
-    const title = formData.get("title") as string;
-    const price = formData.get("price") as string;
-    const location = formData.get("location") as string;
-    const description = (formData.get("description") as string) || "";
-    const mlsNumber = (formData.get("mlsNumber") as string) || "";
-    // Auto-populate office info
-    const office = "CRD Real Estate & Development";
-    const officePhone = "479-445-4501";
-    const bulletsStr = (formData.get("bullets") as string) || "[]";
-    const propertyDetailsStr =
-      (formData.get("propertyDetails") as string) || "{}";
-    const agentsStr = (formData.get("agents") as string) || "[]";
+    const fields = readResidentialListingForm(formData);
+    const canUploadImages = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 
-    const coverImage = formData.get("coverImage") as File | null;
-    const galleryImages = formData
-      .getAll("galleryImages")
-      .filter((img) => img instanceof File && img.size > 0) as File[];
-
+    const { coverImage } = fields;
     let imageSrc = existingListing.imageSrc;
 
-    if (
-      coverImage &&
-      coverImage.size > 0 &&
-      process.env.BLOB_READ_WRITE_TOKEN
-    ) {
-      const maxSize = 10 * 1024 * 1024;
-      if (coverImage.size > maxSize) {
+    if (coverImage && coverImage.size > 0 && canUploadImages) {
+      if (coverImage.size > MAX_IMAGE_BYTES) {
         return {
           success: false,
-          error: "Cover image size must be less than 10MB",
+          error: COVER_IMAGE_TOO_LARGE_ERROR,
         };
       }
 
-      const imageBuffer = Buffer.from(await coverImage.arrayBuffer());
-      const processedImage = await sharp(imageBuffer)
-        .resize(1200, 800, { fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 85 })
-        .toBuffer();
-
-      const filename = `residential-${id}-cover.webp`;
-      const blob = await put(filename, processedImage, {
-        access: "public",
-        token: process.env.BLOB_READ_WRITE_TOKEN,
-        contentType: "image/webp",
-      });
-      imageSrc = blob.url;
+      imageSrc = await uploadListingImage(
+        coverImage,
+        `residential-${id}-cover.webp`
+      );
     }
 
     const galleryImageUrls = [...(existingListing.galleryImages || [])];
 
-    if (galleryImages.length > 0 && process.env.BLOB_READ_WRITE_TOKEN) {
-      for (const image of galleryImages) {
-        const maxSize = 10 * 1024 * 1024;
-        if (image.size > maxSize) {
-          continue;
-        }
-
-        const imageBuffer = Buffer.from(await image.arrayBuffer());
-        const processedImage = await sharp(imageBuffer)
-          .resize(1200, 800, { fit: "inside", withoutEnlargement: true })
-          .webp({ quality: 85 })
-          .toBuffer();
-
-        const filename = `residential-${id}-gallery-${Date.now()}-${Math.random().toString(36).slice(2, 9)}.webp`;
-        const blob = await put(filename, processedImage, {
-          access: "public",
-          token: process.env.BLOB_READ_WRITE_TOKEN,
-          contentType: "image/webp",
-        });
-        galleryImageUrls.push(blob.url);
-      }
+    if (fields.galleryImages.length > 0 && canUploadImages) {
+      galleryImageUrls.push(
+        ...(await uploadGalleryImages(fields.galleryImages, id))
+      );
     }
 
-    let bullets: string[] = [];
-    try {
-      bullets = JSON.parse(bulletsStr);
-    } catch {
-      bullets = bulletsStr.split("\n").filter((b) => b.trim());
-    }
+    const bullets = parseBullets(fields.bulletsStr);
 
     let propertyDetails: ResidentialPropertyDetails = {};
     try {
-      const parsed: unknown = JSON.parse(propertyDetailsStr);
-      const validationResult =
-        residentialPropertyDetailsSchema.safeParse(parsed);
-      if (validationResult.success) {
-        propertyDetails = validationResult.data;
-      } else {
-        console.warn(
-          "Property details validation failed:",
-          validationResult.error.issues
-        );
-        propertyDetails = parsed as ResidentialPropertyDetails;
-      }
+      propertyDetails = validateResidentialPropertyDetails(
+        JSON.parse(fields.propertyDetailsStr)
+      );
     } catch (parseError) {
       console.warn("Failed to parse property details JSON:", parseError);
       propertyDetails = existingListing.propertyDetails ?? {};
     }
 
-    let agents: Array<{ name: string; email?: string; phone?: string }> = [];
+    let agents: ListingAgent[] = [];
     try {
-      agents = JSON.parse(agentsStr);
+      agents = JSON.parse(fields.agentsStr);
     } catch {
       agents = existingListing.agents || [];
     }
 
     listings[listingIndex] = {
       ...existingListing,
-      title,
-      price,
-      location,
-      imageSrc,
-      description: description || undefined,
-      bullets,
-      href: `/residential/listings/${id}`,
-      mlsNumber: mlsNumber || undefined,
-      agents: agents.length > 0 ? agents : undefined,
-      office: office || undefined,
-      officePhone: officePhone || undefined,
-      galleryImages: galleryImageUrls.length > 0 ? galleryImageUrls : undefined,
-      propertyDetails:
-        Object.keys(propertyDetails).length > 0 ? propertyDetails : undefined,
+      ...buildResidentialListingPayload({
+        fields,
+        id,
+        imageSrc,
+        bullets,
+        agents,
+        galleryImageUrls,
+        propertyDetails,
+      }),
     };
 
     await saveResidentialListings(listings);

@@ -16,6 +16,584 @@ interface PropertyDetailsFormProps {
   type: "residential" | "commercial";
 }
 
+/* -------------------------------------------------------------------------
+ * Form state shapes
+ * ---------------------------------------------------------------------- */
+
+interface InteriorState {
+  appliances: string;
+  cooling: string;
+  flooring: string;
+  hasBasement: string;
+  heating: string;
+  totalInteriorLivableArea: string;
+  totalStructureArea: string;
+}
+
+interface PropertyState {
+  exteriorFeatures: string;
+  fencing: string;
+  levels: string;
+  parkingCoveredSpaces: string;
+  parkingFeatures: string;
+  parkingTotalSpaces: string;
+  stories: string;
+}
+
+interface LotState {
+  features: string;
+  size: string;
+}
+
+interface DetailsState {
+  parcelNumber: string;
+  specialConditions: string;
+  specialConditionsOther: string;
+}
+
+interface ConstructionState {
+  foundation: string;
+  homeType: string;
+  materials: string;
+  newConstruction: string;
+  propertySubtype: string;
+  roof: string;
+  yearBuilt: string;
+}
+
+interface CommunityState {
+  features: string;
+  security: string;
+  subdivision: string;
+}
+
+interface LocationState {
+  region: string;
+}
+
+interface FinancialState {
+  annualTaxAmount: string;
+  dateOnMarket: string;
+  pricePerSquareFoot: string;
+}
+
+interface CommercialPropertyState {
+  exteriorFeatures: string;
+  fencing: string;
+}
+
+interface CommercialDetailsState extends DetailsState {
+  subdivision: string;
+}
+
+interface CommercialConstructionState {
+  homeType: string;
+  propertySubtype: string;
+}
+
+interface CommercialFinancialState {
+  annualTaxAmount: string;
+  dateOnMarket: string;
+}
+
+interface ResidentialFormState {
+  community: CommunityState;
+  construction: ConstructionState;
+  details: DetailsState;
+  financial: FinancialState;
+  interior: InteriorState;
+  location: LocationState;
+  lot: LotState;
+  property: PropertyState;
+}
+
+interface CommercialFormState {
+  construction: CommercialConstructionState;
+  details: CommercialDetailsState;
+  financial: CommercialFinancialState;
+  location: LocationState;
+  lot: LotState;
+  property: CommercialPropertyState;
+}
+
+/* -------------------------------------------------------------------------
+ * Collapsible sections
+ * ---------------------------------------------------------------------- */
+
+type SectionEntry = [id: string, section: object | undefined];
+
+function residentialSectionEntries(
+  res: ResidentialPropertyDetails
+): SectionEntry[] {
+  return [
+    ["interior", res.interior],
+    ["property", res.property],
+    ["lot", res.lot],
+    ["details", res.details],
+    ["construction", res.construction],
+    ["community", res.community],
+    ["location", res.location],
+    ["financial", res.financial],
+  ];
+}
+
+function commercialSectionEntries(
+  com: CommercialPropertyDetails
+): SectionEntry[] {
+  return [
+    ["lot", com.lot],
+    ["property", com.property],
+    ["details", com.details],
+    ["construction", com.construction],
+    ["location", com.location],
+    ["financial", com.financial],
+  ];
+}
+
+// Sections that already contain saved data start expanded
+function getInitiallyOpenSections(
+  type: "residential" | "commercial",
+  defaultValue?: ResidentialPropertyDetails | CommercialPropertyDetails
+): Set<string> {
+  const sections = new Set<string>();
+
+  if (!defaultValue) {
+    return sections;
+  }
+
+  const entries =
+    type === "residential"
+      ? residentialSectionEntries(defaultValue as ResidentialPropertyDetails)
+      : commercialSectionEntries(defaultValue as CommercialPropertyDetails);
+
+  for (const [sectionId, section] of entries) {
+    if (section && Object.keys(section).length > 0) {
+      sections.add(sectionId);
+    }
+  }
+
+  return sections;
+}
+
+/* -------------------------------------------------------------------------
+ * defaultValue -> form state
+ * ---------------------------------------------------------------------- */
+
+function asText(value?: string): string {
+  return value ?? "";
+}
+
+function toInteriorState(
+  interior: NonNullable<ResidentialPropertyDetails["interior"]>
+): InteriorState {
+  return {
+    heating: asText(interior.heating),
+    cooling: asText(interior.cooling),
+    appliances: asText(interior.appliances),
+    flooring: asText(interior.flooring),
+    hasBasement: asText(interior.hasBasement),
+    totalStructureArea: asText(interior.totalStructureArea),
+    totalInteriorLivableArea: asText(interior.totalInteriorLivableArea),
+  };
+}
+
+function toPropertyState(
+  property: NonNullable<ResidentialPropertyDetails["property"]>
+): PropertyState {
+  return {
+    parkingTotalSpaces: asText(property.parking?.totalSpaces),
+    parkingFeatures: asText(property.parking?.parkingFeatures),
+    parkingCoveredSpaces: asText(property.parking?.coveredSpaces),
+    levels: asText(property.levels),
+    stories: asText(property.stories),
+    exteriorFeatures: asText(property.exteriorFeatures),
+    fencing: asText(property.fencing),
+  };
+}
+
+function toLotState(
+  lot: NonNullable<ResidentialPropertyDetails["lot"]>
+): LotState {
+  return {
+    size: asText(lot.size),
+    features: asText(lot.features),
+  };
+}
+
+// "Other" is stored as the free-text value, so re-split it for the form
+function toDetailsState(
+  details: NonNullable<ResidentialPropertyDetails["details"]>
+): DetailsState {
+  const specialConditions = asText(details.specialConditions);
+  const isOther =
+    specialConditions &&
+    specialConditions !== "None" &&
+    specialConditions !== "Other";
+
+  return {
+    parcelNumber: asText(details.parcelNumber),
+    specialConditions: isOther ? "Other" : specialConditions,
+    specialConditionsOther: isOther ? specialConditions : "",
+  };
+}
+
+function toConstructionState(
+  construction: NonNullable<ResidentialPropertyDetails["construction"]>
+): ConstructionState {
+  return {
+    homeType: asText(construction.homeType),
+    propertySubtype: asText(construction.propertySubtype),
+    materials: asText(construction.materials),
+    foundation: asText(construction.foundation),
+    roof: asText(construction.roof),
+    newConstruction: asText(construction.newConstruction),
+    yearBuilt: asText(construction.yearBuilt),
+  };
+}
+
+function toCommunityState(
+  community: NonNullable<ResidentialPropertyDetails["community"]>
+): CommunityState {
+  return {
+    features: asText(community.features),
+    security: asText(community.security),
+    subdivision: asText(community.subdivision),
+  };
+}
+
+function toFinancialState(
+  financial: NonNullable<ResidentialPropertyDetails["financial"]>
+): FinancialState {
+  return {
+    pricePerSquareFoot: asText(financial.pricePerSquareFoot),
+    annualTaxAmount: asText(financial.annualTaxAmount),
+    dateOnMarket: asText(financial.dateOnMarket),
+  };
+}
+
+interface ResidentialSetters {
+  setCommunity: (value: CommunityState) => void;
+  setConstruction: (value: ConstructionState) => void;
+  setDetails: (value: DetailsState) => void;
+  setFinancial: (value: FinancialState) => void;
+  setInterior: (value: InteriorState) => void;
+  setLocation: (value: LocationState) => void;
+  setLot: (value: LotState) => void;
+  setProperty: (value: PropertyState) => void;
+}
+
+function applyResidentialDefaults(
+  res: ResidentialPropertyDetails,
+  setters: ResidentialSetters
+) {
+  if (res.interior) {
+    setters.setInterior(toInteriorState(res.interior));
+  }
+  if (res.property) {
+    setters.setProperty(toPropertyState(res.property));
+  }
+  if (res.lot) {
+    setters.setLot(toLotState(res.lot));
+  }
+  if (res.details) {
+    setters.setDetails(toDetailsState(res.details));
+  }
+  if (res.construction) {
+    setters.setConstruction(toConstructionState(res.construction));
+  }
+  if (res.community) {
+    setters.setCommunity(toCommunityState(res.community));
+  }
+  if (res.location) {
+    setters.setLocation({ region: asText(res.location.region) });
+  }
+  if (res.financial) {
+    setters.setFinancial(toFinancialState(res.financial));
+  }
+}
+
+interface CommercialSetters {
+  setCommercialConstruction: (value: CommercialConstructionState) => void;
+  setCommercialDetails: (value: CommercialDetailsState) => void;
+  setCommercialFinancial: (value: CommercialFinancialState) => void;
+  setCommercialLocation: (value: LocationState) => void;
+  setCommercialProperty: (value: CommercialPropertyState) => void;
+  setLot: (value: LotState) => void;
+}
+
+function applyCommercialDefaults(
+  com: CommercialPropertyDetails,
+  setters: CommercialSetters
+) {
+  if (com.property) {
+    setters.setCommercialProperty({
+      fencing: asText(com.property.fencing),
+      exteriorFeatures: asText(com.property.exteriorFeatures),
+    });
+  }
+  if (com.details) {
+    setters.setCommercialDetails({
+      ...toDetailsState(com.details),
+      subdivision: asText(com.details.subdivision),
+    });
+  }
+  if (com.construction) {
+    setters.setCommercialConstruction({
+      homeType: asText(com.construction.homeType),
+      propertySubtype: asText(com.construction.propertySubtype),
+    });
+  }
+  if (com.location) {
+    setters.setCommercialLocation({ region: asText(com.location.region) });
+  }
+  if (com.financial) {
+    setters.setCommercialFinancial({
+      annualTaxAmount: asText(com.financial.annualTaxAmount),
+      dateOnMarket: asText(com.financial.dateOnMarket),
+    });
+  }
+  if (com.lot) {
+    setters.setLot(toLotState(com.lot));
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * form state -> saved property details
+ * ---------------------------------------------------------------------- */
+
+// Keep only the filled-in fields; returns undefined when the section is empty
+function compactSection<T extends object>(values: T): Partial<T> | undefined {
+  const result: Partial<T> = {};
+
+  for (const key of Object.keys(values) as Array<keyof T>) {
+    const value = values[key];
+    if (value) {
+      result[key] = value;
+    }
+  }
+
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
+// "Other" is saved as the free-text value; "None" is not saved at all
+function resolveSpecialConditions(details: DetailsState): string | undefined {
+  if (details.specialConditions === "Other" && details.specialConditionsOther) {
+    return details.specialConditionsOther;
+  }
+  if (details.specialConditions !== "None") {
+    return details.specialConditions;
+  }
+  return;
+}
+
+function buildDetailsSection(
+  details: DetailsState
+): ResidentialPropertyDetails["details"] {
+  if (!(details.parcelNumber || details.specialConditions)) {
+    return;
+  }
+
+  const section: NonNullable<ResidentialPropertyDetails["details"]> = {};
+
+  if (details.parcelNumber) {
+    section.parcelNumber = details.parcelNumber;
+  }
+  if (details.specialConditions) {
+    const specialConditions = resolveSpecialConditions(details);
+    if (specialConditions !== undefined) {
+      section.specialConditions = specialConditions;
+    }
+  }
+
+  return section;
+}
+
+function buildCommercialDetailsSection(
+  details: CommercialDetailsState
+): CommercialPropertyDetails["details"] {
+  if (
+    !(details.parcelNumber || details.specialConditions || details.subdivision)
+  ) {
+    return;
+  }
+
+  const section: NonNullable<CommercialPropertyDetails["details"]> =
+    buildDetailsSection(details) ?? {};
+
+  if (details.subdivision) {
+    section.subdivision = details.subdivision;
+  }
+
+  return section;
+}
+
+function buildPropertySection(
+  property: PropertyState
+): ResidentialPropertyDetails["property"] {
+  const parking = compactSection({
+    totalSpaces: property.parkingTotalSpaces,
+    parkingFeatures: property.parkingFeatures,
+    coveredSpaces: property.parkingCoveredSpaces,
+  });
+  const rest = compactSection({
+    levels: property.levels,
+    stories: property.stories,
+    exteriorFeatures: property.exteriorFeatures,
+    fencing: property.fencing,
+  });
+
+  if (!(parking || rest)) {
+    return;
+  }
+
+  return { ...(parking ? { parking } : {}), ...rest };
+}
+
+function buildResidentialDetails(
+  state: ResidentialFormState
+): ResidentialPropertyDetails {
+  const res: ResidentialPropertyDetails = {};
+
+  const interior = compactSection(state.interior);
+  if (interior) {
+    res.interior = interior;
+  }
+
+  const property = buildPropertySection(state.property);
+  if (property) {
+    res.property = property;
+  }
+
+  const lot = compactSection(state.lot);
+  if (lot) {
+    res.lot = lot;
+  }
+
+  const details = buildDetailsSection(state.details);
+  if (details) {
+    res.details = details;
+  }
+
+  const construction = compactSection(state.construction);
+  if (construction) {
+    res.construction = construction;
+  }
+
+  const community = compactSection(state.community);
+  if (community) {
+    res.community = community;
+  }
+
+  if (state.location.region) {
+    res.location = { region: state.location.region };
+  }
+
+  const financial = compactSection(state.financial);
+  if (financial) {
+    res.financial = financial;
+  }
+
+  return res;
+}
+
+function buildCommercialDetails(
+  state: CommercialFormState
+): CommercialPropertyDetails {
+  const com: CommercialPropertyDetails = {};
+
+  const lot = compactSection(state.lot);
+  if (lot) {
+    com.lot = lot;
+  }
+
+  const property = compactSection(state.property);
+  if (property) {
+    com.property = property;
+  }
+
+  const details = buildCommercialDetailsSection(state.details);
+  if (details) {
+    com.details = details;
+  }
+
+  const construction = compactSection(state.construction);
+  if (construction) {
+    com.construction = construction;
+  }
+
+  if (state.location.region) {
+    com.location = { region: state.location.region };
+  }
+
+  const financial = compactSection(state.financial);
+  if (financial) {
+    com.financial = financial;
+  }
+
+  return com;
+}
+
+/* -------------------------------------------------------------------------
+ * Presentational pieces
+ * ---------------------------------------------------------------------- */
+
+function SectionHeader({
+  id,
+  title,
+  isOpen,
+  onToggle,
+}: {
+  id: string;
+  title: string;
+  isOpen: boolean;
+  onToggle: (id: string) => void;
+}) {
+  return (
+    <button
+      className="flex w-full cursor-pointer items-center justify-between rounded-lg bg-gray-100 p-3 transition-colors hover:bg-gray-200"
+      onClick={() => {
+        onToggle(id);
+      }}
+      type="button"
+    >
+      <span className="font-semibold text-sm">{title}</span>
+      <span className="text-lg">{isOpen ? "−" : "+"}</span>
+    </button>
+  );
+}
+
+function Select({
+  id,
+  value,
+  onChange,
+  options,
+  placeholder = "Select...",
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: string[];
+  placeholder?: string;
+}) {
+  return (
+    <select
+      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:font-medium file:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      id={id}
+      onChange={(e) => {
+        onChange(e.target.value);
+      }}
+      value={value}
+    >
+      <option value="">{placeholder}</option>
+      {options.map((opt) => (
+        <option key={opt} value={opt}>
+          {opt}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 export function PropertyDetailsForm({
   type,
   defaultValue,
@@ -115,59 +693,9 @@ export function PropertyDetailsForm({
   });
 
   // Collapsible sections state - open sections that have data
-  const [openSections, setOpenSections] = useState<Set<string>>(() => {
-    const sections = new Set<string>();
-    if (defaultValue) {
-      if (type === "residential") {
-        const res = defaultValue as ResidentialPropertyDetails;
-        if (res.interior && Object.keys(res.interior).length > 0) {
-          sections.add("interior");
-        }
-        if (res.property && Object.keys(res.property).length > 0) {
-          sections.add("property");
-        }
-        if (res.lot && Object.keys(res.lot).length > 0) {
-          sections.add("lot");
-        }
-        if (res.details && Object.keys(res.details).length > 0) {
-          sections.add("details");
-        }
-        if (res.construction && Object.keys(res.construction).length > 0) {
-          sections.add("construction");
-        }
-        if (res.community && Object.keys(res.community).length > 0) {
-          sections.add("community");
-        }
-        if (res.location && Object.keys(res.location).length > 0) {
-          sections.add("location");
-        }
-        if (res.financial && Object.keys(res.financial).length > 0) {
-          sections.add("financial");
-        }
-      } else {
-        const com = defaultValue as CommercialPropertyDetails;
-        if (com.lot && Object.keys(com.lot).length > 0) {
-          sections.add("lot");
-        }
-        if (com.property && Object.keys(com.property).length > 0) {
-          sections.add("property");
-        }
-        if (com.details && Object.keys(com.details).length > 0) {
-          sections.add("details");
-        }
-        if (com.construction && Object.keys(com.construction).length > 0) {
-          sections.add("construction");
-        }
-        if (com.location && Object.keys(com.location).length > 0) {
-          sections.add("location");
-        }
-        if (com.financial && Object.keys(com.financial).length > 0) {
-          sections.add("financial");
-        }
-      }
-    }
-    return sections;
-  });
+  const [openSections, setOpenSections] = useState<Set<string>>(() =>
+    getInitiallyOpenSections(type, defaultValue)
+  );
 
   const toggleSection = (section: string) => {
     const newOpen = new Set(openSections);
@@ -181,404 +709,55 @@ export function PropertyDetailsForm({
 
   // Initialize from defaultValue
   useEffect(() => {
-    if (defaultValue) {
-      if (type === "residential") {
-        const res = defaultValue as ResidentialPropertyDetails;
-        if (res.interior) {
-          setInterior({
-            heating: res.interior.heating || "",
-            cooling: res.interior.cooling || "",
-            appliances: res.interior.appliances || "",
-            flooring: res.interior.flooring || "",
-            hasBasement: res.interior.hasBasement || "",
-            totalStructureArea: res.interior.totalStructureArea || "",
-            totalInteriorLivableArea:
-              res.interior.totalInteriorLivableArea || "",
-          });
-        }
-        if (res.property) {
-          setProperty({
-            parkingTotalSpaces: res.property.parking?.totalSpaces || "",
-            parkingFeatures: res.property.parking?.parkingFeatures || "",
-            parkingCoveredSpaces: res.property.parking?.coveredSpaces || "",
-            levels: res.property.levels || "",
-            stories: res.property.stories || "",
-            exteriorFeatures: res.property.exteriorFeatures || "",
-            fencing: res.property.fencing || "",
-          });
-        }
-        if (res.lot) {
-          setLot({
-            size: res.lot.size || "",
-            features: res.lot.features || "",
-          });
-        }
-        if (res.details) {
-          const specialConditions = res.details.specialConditions || "";
-          const isOther =
-            specialConditions &&
-            specialConditions !== "None" &&
-            specialConditions !== "Other";
-          setDetails({
-            parcelNumber: res.details.parcelNumber || "",
-            specialConditions: isOther ? "Other" : specialConditions,
-            specialConditionsOther: isOther ? specialConditions : "",
-          });
-        }
-        if (res.construction) {
-          setConstruction({
-            homeType: res.construction.homeType || "",
-            propertySubtype: res.construction.propertySubtype || "",
-            materials: res.construction.materials || "",
-            foundation: res.construction.foundation || "",
-            roof: res.construction.roof || "",
-            newConstruction: res.construction.newConstruction || "",
-            yearBuilt: res.construction.yearBuilt || "",
-          });
-        }
-        if (res.community) {
-          setCommunity({
-            features: res.community.features || "",
-            security: res.community.security || "",
-            subdivision: res.community.subdivision || "",
-          });
-        }
-        if (res.location) {
-          setLocation({
-            region: res.location.region || "",
-          });
-        }
-        if (res.financial) {
-          setFinancial({
-            pricePerSquareFoot: res.financial.pricePerSquareFoot || "",
-            annualTaxAmount: res.financial.annualTaxAmount || "",
-            dateOnMarket: res.financial.dateOnMarket || "",
-          });
-        }
-      } else {
-        const com = defaultValue as CommercialPropertyDetails;
-        if (com.property) {
-          setCommercialProperty({
-            fencing: com.property.fencing || "",
-            exteriorFeatures: com.property.exteriorFeatures || "",
-          });
-        }
-        if (com.details) {
-          const specialConditions = com.details.specialConditions || "";
-          const isOther =
-            specialConditions &&
-            specialConditions !== "None" &&
-            specialConditions !== "Other";
-          setCommercialDetails({
-            parcelNumber: com.details.parcelNumber || "",
-            specialConditions: isOther ? "Other" : specialConditions,
-            specialConditionsOther: isOther ? specialConditions : "",
-            subdivision: com.details.subdivision || "",
-          });
-        }
-        if (com.construction) {
-          setCommercialConstruction({
-            homeType: com.construction.homeType || "",
-            propertySubtype: com.construction.propertySubtype || "",
-          });
-        }
-        if (com.location) {
-          setCommercialLocation({
-            region: com.location.region || "",
-          });
-        }
-        if (com.financial) {
-          setCommercialFinancial({
-            annualTaxAmount: com.financial.annualTaxAmount || "",
-            dateOnMarket: com.financial.dateOnMarket || "",
-          });
-        }
-        if (com.lot) {
-          setLot({
-            size: com.lot.size || "",
-            features: com.lot.features || "",
-          });
-        }
-      }
+    if (!defaultValue) {
+      return;
+    }
+
+    if (type === "residential") {
+      applyResidentialDefaults(defaultValue as ResidentialPropertyDetails, {
+        setInterior,
+        setProperty,
+        setLot,
+        setDetails,
+        setConstruction,
+        setCommunity,
+        setLocation,
+        setFinancial,
+      });
+    } else {
+      applyCommercialDefaults(defaultValue as CommercialPropertyDetails, {
+        setCommercialProperty,
+        setCommercialDetails,
+        setCommercialConstruction,
+        setCommercialLocation,
+        setCommercialFinancial,
+        setLot,
+      });
     }
   }, [defaultValue, type]);
 
   // Convert state to JSON and call onChange
   useEffect(() => {
-    let json:
-      | ResidentialPropertyDetails
-      | CommercialPropertyDetails
-      | Record<string, never> = {};
-
-    if (type === "residential") {
-      const res: ResidentialPropertyDetails = {};
-
-      // Interior
-      if (
-        interior.heating ||
-        interior.cooling ||
-        interior.appliances ||
-        interior.flooring ||
-        interior.hasBasement ||
-        interior.totalStructureArea ||
-        interior.totalInteriorLivableArea
-      ) {
-        res.interior = {};
-        if (interior.heating) {
-          res.interior.heating = interior.heating;
-        }
-        if (interior.cooling) {
-          res.interior.cooling = interior.cooling;
-        }
-        if (interior.appliances) {
-          res.interior.appliances = interior.appliances;
-        }
-        if (interior.flooring) {
-          res.interior.flooring = interior.flooring;
-        }
-        if (interior.hasBasement) {
-          res.interior.hasBasement = interior.hasBasement;
-        }
-        if (interior.totalStructureArea) {
-          res.interior.totalStructureArea = interior.totalStructureArea;
-        }
-        if (interior.totalInteriorLivableArea) {
-          res.interior.totalInteriorLivableArea =
-            interior.totalInteriorLivableArea;
-        }
-      }
-
-      // Property
-      if (
-        property.parkingTotalSpaces ||
-        property.parkingFeatures ||
-        property.parkingCoveredSpaces ||
-        property.levels ||
-        property.stories ||
-        property.exteriorFeatures ||
-        property.fencing
-      ) {
-        res.property = {};
-        if (
-          property.parkingTotalSpaces ||
-          property.parkingFeatures ||
-          property.parkingCoveredSpaces
-        ) {
-          res.property.parking = {};
-          if (property.parkingTotalSpaces) {
-            res.property.parking.totalSpaces = property.parkingTotalSpaces;
-          }
-          if (property.parkingFeatures) {
-            res.property.parking.parkingFeatures = property.parkingFeatures;
-          }
-          if (property.parkingCoveredSpaces) {
-            res.property.parking.coveredSpaces = property.parkingCoveredSpaces;
-          }
-        }
-        if (property.levels) {
-          res.property.levels = property.levels;
-        }
-        if (property.stories) {
-          res.property.stories = property.stories;
-        }
-        if (property.exteriorFeatures) {
-          res.property.exteriorFeatures = property.exteriorFeatures;
-        }
-        if (property.fencing) {
-          res.property.fencing = property.fencing;
-        }
-      }
-
-      // Lot
-      if (lot.size || lot.features) {
-        res.lot = {};
-        if (lot.size) {
-          res.lot.size = lot.size;
-        }
-        if (lot.features) {
-          res.lot.features = lot.features;
-        }
-      }
-
-      // Details
-      if (details.parcelNumber || details.specialConditions) {
-        res.details = {};
-        if (details.parcelNumber) {
-          res.details.parcelNumber = details.parcelNumber;
-        }
-        if (details.specialConditions) {
-          if (
-            details.specialConditions === "Other" &&
-            details.specialConditionsOther
-          ) {
-            res.details.specialConditions = details.specialConditionsOther;
-          } else if (details.specialConditions !== "None") {
-            res.details.specialConditions = details.specialConditions;
-          }
-        }
-      }
-
-      // Construction
-      if (
-        construction.homeType ||
-        construction.propertySubtype ||
-        construction.materials ||
-        construction.foundation ||
-        construction.roof ||
-        construction.newConstruction ||
-        construction.yearBuilt
-      ) {
-        res.construction = {};
-        if (construction.homeType) {
-          res.construction.homeType = construction.homeType;
-        }
-        if (construction.propertySubtype) {
-          res.construction.propertySubtype = construction.propertySubtype;
-        }
-        if (construction.materials) {
-          res.construction.materials = construction.materials;
-        }
-        if (construction.foundation) {
-          res.construction.foundation = construction.foundation;
-        }
-        if (construction.roof) {
-          res.construction.roof = construction.roof;
-        }
-        if (construction.newConstruction) {
-          res.construction.newConstruction = construction.newConstruction;
-        }
-        if (construction.yearBuilt) {
-          res.construction.yearBuilt = construction.yearBuilt;
-        }
-      }
-
-      // Community
-      if (community.features || community.security || community.subdivision) {
-        res.community = {};
-        if (community.features) {
-          res.community.features = community.features;
-        }
-        if (community.security) {
-          res.community.security = community.security;
-        }
-        if (community.subdivision) {
-          res.community.subdivision = community.subdivision;
-        }
-      }
-
-      // Location
-      if (location.region) {
-        res.location = {};
-        res.location.region = location.region;
-      }
-
-      // Financial
-      if (
-        financial.pricePerSquareFoot ||
-        financial.annualTaxAmount ||
-        financial.dateOnMarket
-      ) {
-        res.financial = {};
-        if (financial.pricePerSquareFoot) {
-          res.financial.pricePerSquareFoot = financial.pricePerSquareFoot;
-        }
-        if (financial.annualTaxAmount) {
-          res.financial.annualTaxAmount = financial.annualTaxAmount;
-        }
-        if (financial.dateOnMarket) {
-          res.financial.dateOnMarket = financial.dateOnMarket;
-        }
-      }
-
-      json = res;
-    } else {
-      const com: CommercialPropertyDetails = {};
-
-      // Lot
-      if (lot.size || lot.features) {
-        com.lot = {};
-        if (lot.size) {
-          com.lot.size = lot.size;
-        }
-        if (lot.features) {
-          com.lot.features = lot.features;
-        }
-      }
-
-      // Property
-      if (commercialProperty.fencing || commercialProperty.exteriorFeatures) {
-        com.property = {};
-        if (commercialProperty.fencing) {
-          com.property.fencing = commercialProperty.fencing;
-        }
-        if (commercialProperty.exteriorFeatures) {
-          com.property.exteriorFeatures = commercialProperty.exteriorFeatures;
-        }
-      }
-
-      // Details
-      if (
-        commercialDetails.parcelNumber ||
-        commercialDetails.specialConditions ||
-        commercialDetails.subdivision
-      ) {
-        com.details = {};
-        if (commercialDetails.parcelNumber) {
-          com.details.parcelNumber = commercialDetails.parcelNumber;
-        }
-        if (commercialDetails.specialConditions) {
-          if (
-            commercialDetails.specialConditions === "Other" &&
-            commercialDetails.specialConditionsOther
-          ) {
-            com.details.specialConditions =
-              commercialDetails.specialConditionsOther;
-          } else if (commercialDetails.specialConditions !== "None") {
-            com.details.specialConditions = commercialDetails.specialConditions;
-          }
-        }
-        if (commercialDetails.subdivision) {
-          com.details.subdivision = commercialDetails.subdivision;
-        }
-      }
-
-      // Construction
-      if (
-        commercialConstruction.homeType ||
-        commercialConstruction.propertySubtype
-      ) {
-        com.construction = {};
-        if (commercialConstruction.homeType) {
-          com.construction.homeType = commercialConstruction.homeType;
-        }
-        if (commercialConstruction.propertySubtype) {
-          com.construction.propertySubtype =
-            commercialConstruction.propertySubtype;
-        }
-      }
-
-      // Location
-      if (commercialLocation.region) {
-        com.location = {};
-        com.location.region = commercialLocation.region;
-      }
-
-      // Financial
-      if (
-        commercialFinancial.annualTaxAmount ||
-        commercialFinancial.dateOnMarket
-      ) {
-        com.financial = {};
-        if (commercialFinancial.annualTaxAmount) {
-          com.financial.annualTaxAmount = commercialFinancial.annualTaxAmount;
-        }
-        if (commercialFinancial.dateOnMarket) {
-          com.financial.dateOnMarket = commercialFinancial.dateOnMarket;
-        }
-      }
-
-      json = com;
-    }
+    const json =
+      type === "residential"
+        ? buildResidentialDetails({
+            interior,
+            property,
+            lot,
+            details,
+            construction,
+            community,
+            location,
+            financial,
+          })
+        : buildCommercialDetails({
+            lot,
+            property: commercialProperty,
+            details: commercialDetails,
+            construction: commercialConstruction,
+            location: commercialLocation,
+            financial: commercialFinancial,
+          });
 
     const jsonString = JSON.stringify(json);
     if (hiddenInputRef.current) {
@@ -602,49 +781,6 @@ export function PropertyDetailsForm({
     commercialFinancial,
   ]);
 
-  const SectionHeader = ({ id, title }: { id: string; title: string }) => (
-    <button
-      className="flex w-full cursor-pointer items-center justify-between rounded-lg bg-gray-100 p-3 transition-colors hover:bg-gray-200"
-      onClick={() => {
-        toggleSection(id);
-      }}
-      type="button"
-    >
-      <span className="font-semibold text-sm">{title}</span>
-      <span className="text-lg">{openSections.has(id) ? "−" : "+"}</span>
-    </button>
-  );
-
-  const Select = ({
-    id,
-    value,
-    onChange,
-    options,
-    placeholder = "Select...",
-  }: {
-    id: string;
-    value: string;
-    onChange: (value: string) => void;
-    options: string[];
-    placeholder?: string;
-  }) => (
-    <select
-      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:font-medium file:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-      id={id}
-      onChange={(e) => {
-        onChange(e.target.value);
-      }}
-      value={value}
-    >
-      <option value="">{placeholder}</option>
-      {options.map((opt) => (
-        <option key={opt} value={opt}>
-          {opt}
-        </option>
-      ))}
-    </select>
-  );
-
   return (
     <div className="space-y-4">
       <input id={name} name={name} ref={hiddenInputRef} type="hidden" />
@@ -657,7 +793,12 @@ export function PropertyDetailsForm({
         <>
           {/* Interior Section */}
           <div className="space-y-2">
-            <SectionHeader id="interior" title="Interior" />
+            <SectionHeader
+              id="interior"
+              isOpen={openSections.has("interior")}
+              onToggle={toggleSection}
+              title="Interior"
+            />
             {openSections.has("interior") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="grid gap-4 md:grid-cols-2">
@@ -774,7 +915,12 @@ export function PropertyDetailsForm({
 
           {/* Property Section */}
           <div className="space-y-2">
-            <SectionHeader id="property" title="Property" />
+            <SectionHeader
+              id="property"
+              isOpen={openSections.has("property")}
+              onToggle={toggleSection}
+              title="Property"
+            />
             {openSections.has("property") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="space-y-2">
@@ -886,7 +1032,12 @@ export function PropertyDetailsForm({
 
           {/* Lot Section */}
           <div className="space-y-2">
-            <SectionHeader id="lot" title="Lot" />
+            <SectionHeader
+              id="lot"
+              isOpen={openSections.has("lot")}
+              onToggle={toggleSection}
+              title="Lot"
+            />
             {openSections.has("lot") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="space-y-2">
@@ -919,7 +1070,12 @@ export function PropertyDetailsForm({
 
           {/* Details Section */}
           <div className="space-y-2">
-            <SectionHeader id="details" title="Details" />
+            <SectionHeader
+              id="details"
+              isOpen={openSections.has("details")}
+              onToggle={toggleSection}
+              title="Details"
+            />
             {openSections.has("details") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="space-y-2">
@@ -983,7 +1139,12 @@ export function PropertyDetailsForm({
 
           {/* Construction Section */}
           <div className="space-y-2">
-            <SectionHeader id="construction" title="Construction" />
+            <SectionHeader
+              id="construction"
+              isOpen={openSections.has("construction")}
+              onToggle={toggleSection}
+              title="Construction"
+            />
             {openSections.has("construction") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="grid gap-4 md:grid-cols-2">
@@ -1109,7 +1270,12 @@ export function PropertyDetailsForm({
 
           {/* Community Section */}
           <div className="space-y-2">
-            <SectionHeader id="community" title="Community & HOA" />
+            <SectionHeader
+              id="community"
+              isOpen={openSections.has("community")}
+              onToggle={toggleSection}
+              title="Community & HOA"
+            />
             {openSections.has("community") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="space-y-2">
@@ -1157,7 +1323,12 @@ export function PropertyDetailsForm({
 
           {/* Location Section */}
           <div className="space-y-2">
-            <SectionHeader id="location" title="Location" />
+            <SectionHeader
+              id="location"
+              isOpen={openSections.has("location")}
+              onToggle={toggleSection}
+              title="Location"
+            />
             {openSections.has("location") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="space-y-2">
@@ -1178,7 +1349,12 @@ export function PropertyDetailsForm({
 
           {/* Financial Section */}
           <div className="space-y-2">
-            <SectionHeader id="financial" title="Financial & Listing Details" />
+            <SectionHeader
+              id="financial"
+              isOpen={openSections.has("financial")}
+              onToggle={toggleSection}
+              title="Financial & Listing Details"
+            />
             {openSections.has("financial") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="space-y-2">
@@ -1238,7 +1414,12 @@ export function PropertyDetailsForm({
         <>
           {/* Commercial Lot Section */}
           <div className="space-y-2">
-            <SectionHeader id="lot" title="Lot" />
+            <SectionHeader
+              id="lot"
+              isOpen={openSections.has("lot")}
+              onToggle={toggleSection}
+              title="Lot"
+            />
             {openSections.has("lot") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="space-y-2">
@@ -1271,7 +1452,12 @@ export function PropertyDetailsForm({
 
           {/* Commercial Property Section */}
           <div className="space-y-2">
-            <SectionHeader id="property" title="Property" />
+            <SectionHeader
+              id="property"
+              isOpen={openSections.has("property")}
+              onToggle={toggleSection}
+              title="Property"
+            />
             {openSections.has("property") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="space-y-2">
@@ -1311,7 +1497,12 @@ export function PropertyDetailsForm({
 
           {/* Commercial Details Section */}
           <div className="space-y-2">
-            <SectionHeader id="details" title="Details" />
+            <SectionHeader
+              id="details"
+              isOpen={openSections.has("details")}
+              onToggle={toggleSection}
+              title="Details"
+            />
             {openSections.has("details") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="space-y-2">
@@ -1395,7 +1586,12 @@ export function PropertyDetailsForm({
 
           {/* Commercial Construction Section */}
           <div className="space-y-2">
-            <SectionHeader id="construction" title="Construction" />
+            <SectionHeader
+              id="construction"
+              isOpen={openSections.has("construction")}
+              onToggle={toggleSection}
+              title="Construction"
+            />
             {openSections.has("construction") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="grid gap-4 md:grid-cols-2">
@@ -1446,7 +1642,12 @@ export function PropertyDetailsForm({
 
           {/* Commercial Location Section */}
           <div className="space-y-2">
-            <SectionHeader id="location" title="Location" />
+            <SectionHeader
+              id="location"
+              isOpen={openSections.has("location")}
+              onToggle={toggleSection}
+              title="Location"
+            />
             {openSections.has("location") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="space-y-2">
@@ -1470,7 +1671,12 @@ export function PropertyDetailsForm({
 
           {/* Commercial Financial Section */}
           <div className="space-y-2">
-            <SectionHeader id="financial" title="Financial & Listing Details" />
+            <SectionHeader
+              id="financial"
+              isOpen={openSections.has("financial")}
+              onToggle={toggleSection}
+              title="Financial & Listing Details"
+            />
             {openSections.has("financial") && (
               <div className="space-y-3 border-gray-200 border-l-2 pl-4">
                 <div className="grid gap-4 md:grid-cols-2">

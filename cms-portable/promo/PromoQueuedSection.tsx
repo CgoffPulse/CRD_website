@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -33,13 +34,23 @@ export function PromoQueuedSection({
       if (result.success) {
         router.refresh();
       } else {
-        alert(result.error || "Failed to toggle force go live");
+        toast.error(result.error || "Failed to toggle force go live");
       }
     } catch (_error) {
-      alert("An error occurred while toggling force go live");
+      toast.error("An error occurred while toggling force go live");
     } finally {
       setIsPending(false);
     }
+  };
+
+  const getForceGoLiveLabel = () => {
+    if (isPending) {
+      return "Updating...";
+    }
+    if (isForceGoLive) {
+      return "Disable Force Go Live";
+    }
+    return "Force Go Live Now";
   };
 
   let reason = "";
@@ -73,11 +84,7 @@ export function PromoQueuedSection({
               onClick={handleForceGoLive}
               variant={isForceGoLive ? "default" : "secondary"}
             >
-              {isPending
-                ? "Updating..."
-                : isForceGoLive
-                  ? "Disable Force Go Live"
-                  : "Force Go Live Now"}
+              {getForceGoLiveLabel()}
             </Button>
           )}
         </div>

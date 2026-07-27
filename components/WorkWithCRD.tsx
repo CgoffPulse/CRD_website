@@ -47,9 +47,10 @@ function ServiceCard({
 
         {/* Bullet Points */}
         <ul className="mb-8 flex-grow space-y-4">
-          {features.map((feature, idx) => (
-            <li className="group/item flex items-start gap-3" key={idx}>
+          {features.map((feature) => (
+            <li className="group/item flex items-start gap-3" key={feature}>
               <svg
+                aria-hidden="true"
                 className="mt-0.5 h-6 w-6 flex-shrink-0 text-black transition-transform duration-200 group-hover/item:scale-110"
                 fill="currentColor"
                 viewBox="0 0 20 20"
@@ -75,6 +76,7 @@ function ServiceCard({
           >
             <span>Explore {title}</span>
             <svg
+              aria-hidden="true"
               className="ml-2 h-5 w-5 transform transition-transform duration-300 group-hover/cta:translate-x-2"
               fill="none"
               stroke="currentColor"

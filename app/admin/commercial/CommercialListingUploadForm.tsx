@@ -37,6 +37,49 @@ interface OptimisticListing {
   title: string;
 }
 
+interface AdditionalBullet {
+  id: string;
+  value: string;
+}
+
+interface TemplateFields {
+  communityFeatures: string;
+  lotSize: string;
+  pricePerSqft: string;
+  propertyType: string;
+  specialFeatures: string;
+  squareFootage: string;
+  yearBuilt: string;
+}
+
+/** Template bullets, in the order they are rendered on the listing. */
+const TEMPLATE_BULLET_ORDER = [
+  "squareFootage",
+  "propertyType",
+  "yearBuilt",
+  "lotSize",
+  "communityFeatures",
+  "specialFeatures",
+] as const;
+
+function collectTemplateBullets(fields: TemplateFields): string[] {
+  const bullets: string[] = [];
+  for (const key of TEMPLATE_BULLET_ORDER) {
+    const value = fields[key].trim();
+    if (value) {
+      bullets.push(value);
+    }
+  }
+  return bullets;
+}
+
+let additionalBulletSeed = 0;
+
+function createAdditionalBullet(value = ""): AdditionalBullet {
+  additionalBulletSeed += 1;
+  return { id: `bullet-${additionalBulletSeed}`, value };
+}
+
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
@@ -77,7 +120,9 @@ export function CommercialListingUploadForm() {
     specialFeatures: "",
     pricePerSqft: "",
   });
-  const [additionalBullets, setAdditionalBullets] = useState<string[]>([""]);
+  const [additionalBullets, setAdditionalBullets] = useState<
+    AdditionalBullet[]
+  >(() => [createAdditionalBullet()]);
   const [mlsNumber, setMlsNumber] = useState<string>("");
   const [propertyDetailsJson, setPropertyDetailsJson] = useState<string>("{}");
   const formRef = useRef<HTMLFormElement>(null);
@@ -137,7 +182,7 @@ export function CommercialListingUploadForm() {
         specialFeatures: "",
         pricePerSqft: "",
       });
-      setAdditionalBullets([""]);
+      setAdditionalBullets([createAdditionalBullet()]);
       setIsLease(false);
       setMlsNumber("");
       setPropertyDetailsJson("{}");
@@ -147,17 +192,19 @@ export function CommercialListingUploadForm() {
   }, [state, router, updateOptimisticListings]);
 
   const addAdditionalBullet = () => {
-    setAdditionalBullets([...additionalBullets, ""]);
+    setAdditionalBullets([...additionalBullets, createAdditionalBullet()]);
   };
 
-  const removeAdditionalBullet = (index: number) => {
-    setAdditionalBullets(additionalBullets.filter((_, i) => i !== index));
+  const removeAdditionalBullet = (id: string) => {
+    setAdditionalBullets(additionalBullets.filter((item) => item.id !== id));
   };
 
-  const updateAdditionalBullet = (index: number, value: string) => {
-    const newBullets = [...additionalBullets];
-    newBullets[index] = value;
-    setAdditionalBullets(newBullets);
+  const updateAdditionalBullet = (id: string, value: string) => {
+    setAdditionalBullets(
+      additionalBullets.map((item) =>
+        item.id === id ? { ...item, value } : item
+      )
+    );
   };
 
   const handleMlsNumberChange = (value: string) => {
@@ -166,26 +213,8 @@ export function CommercialListingUploadForm() {
 
   // Build final bullets array from template fields + MLS# + additional bullets
   const buildBulletsArray = (): string[] => {
-    const bullets: string[] = [];
+    const bullets: string[] = collectTemplateBullets(templateFields);
 
-    if (templateFields.squareFootage.trim()) {
-      bullets.push(templateFields.squareFootage.trim());
-    }
-    if (templateFields.propertyType.trim()) {
-      bullets.push(templateFields.propertyType.trim());
-    }
-    if (templateFields.yearBuilt.trim()) {
-      bullets.push(templateFields.yearBuilt.trim());
-    }
-    if (templateFields.lotSize.trim()) {
-      bullets.push(templateFields.lotSize.trim());
-    }
-    if (templateFields.communityFeatures.trim()) {
-      bullets.push(templateFields.communityFeatures.trim());
-    }
-    if (templateFields.specialFeatures.trim()) {
-      bullets.push(templateFields.specialFeatures.trim());
-    }
     if (mlsNumber.trim()) {
       bullets.push(`MLS#: ${mlsNumber.trim()}`);
     }
@@ -194,11 +223,11 @@ export function CommercialListingUploadForm() {
     }
 
     // Add additional bullets
-    additionalBullets.forEach((bullet) => {
-      if (bullet.trim()) {
-        bullets.push(bullet.trim());
+    for (const bullet of additionalBullets) {
+      if (bullet.value.trim()) {
+        bullets.push(bullet.value.trim());
       }
-    });
+    }
 
     return bullets;
   };
@@ -470,18 +499,18 @@ export function CommercialListingUploadForm() {
                 Add any additional bullet point features below.
               </p>
               {additionalBullets.map((bullet, index) => (
-                <div className="flex gap-2" key={`${index}-${bullet}`}>
+                <div className="flex gap-2" key={bullet.id}>
                   <Input
                     className="bg-background text-foreground"
                     onChange={(e) =>
-                      updateAdditionalBullet(index, e.target.value)
+                      updateAdditionalBullet(bullet.id, e.target.value)
                     }
                     placeholder={`Additional feature ${index + 1}`}
-                    value={bullet}
+                    value={bullet.value}
                   />
                   {additionalBullets.length > 1 && (
                     <Button
-                      onClick={() => removeAdditionalBullet(index)}
+                      onClick={() => removeAdditionalBullet(bullet.id)}
                       type="button"
                       variant="outline"
                     >
@@ -518,10 +547,13 @@ export function CommercialListingUploadForm() {
                 })}
               />
               {coverPreview ? (
-                <img
+                <Image
                   alt="Preview"
-                  className="mx-auto max-h-48 rounded"
+                  className="mx-auto h-auto max-h-48 w-auto rounded"
+                  height={192}
                   src={coverPreview}
+                  unoptimized
+                  width={192}
                 />
               ) : (
                 <p className="text-muted-foreground text-sm">

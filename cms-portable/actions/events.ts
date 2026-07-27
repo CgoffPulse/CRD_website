@@ -134,102 +134,117 @@ export async function logout(): Promise<void> {
   cookieStore.delete("cms-auth");
 }
 
+function isFileNotFoundError(error: unknown): boolean {
+  return error instanceof Error && "code" in error && error.code === "ENOENT";
+}
+
+// Read events from the committed JSON file. Missing files are not an error.
+async function readEventsFromFile(errorLabel: string): Promise<EventPoster[]> {
+  try {
+    const fileContents = await readFile(EVENTS_FILE_PATH, "utf-8");
+    return JSON.parse(fileContents) as EventPoster[];
+  } catch (error) {
+    if (!isFileNotFoundError(error)) {
+      console.error(errorLabel, error);
+    }
+    return [];
+  }
+}
+
+// Read events from Blob Storage. Any failure degrades to an empty list.
+async function readEventsFromBlob(token: string): Promise<EventPoster[]> {
+  try {
+    const { list } = await import("@vercel/blob");
+    const blobs = await list({
+      prefix: EVENTS_BLOB_PATH,
+      token,
+    });
+
+    if (blobs.blobs.length === 0) {
+      return [];
+    }
+
+    const blob = blobs.blobs[0];
+    const response = await fetch(blob.url);
+    const fileContents = await response.text();
+    return JSON.parse(fileContents) as EventPoster[];
+  } catch (error) {
+    console.error("Error reading events from blob:", error);
+    return [];
+  }
+}
+
+// Combine both sources, de-duplicating by ID. Blob wins on conflicts.
+function mergeEventSources(
+  fileEvents: EventPoster[],
+  blobEvents: EventPoster[]
+): EventPoster[] {
+  const allEventsMap = new Map<string, EventPoster>();
+
+  // First add file events (these are the source of truth for existing data)
+  for (const event of fileEvents) {
+    allEventsMap.set(event.id, event);
+  }
+
+  // Then add/override with blob events (these have the latest updates)
+  for (const event of blobEvents) {
+    allEventsMap.set(event.id, event);
+  }
+
+  return Array.from(allEventsMap.values());
+}
+
+// Keep the blob copy in sync when the file still holds events the blob lacks.
+async function backfillBlobFromMerge(
+  mergedEvents: EventPoster[],
+  fileEvents: EventPoster[],
+  blobEvents: EventPoster[]
+): Promise<void> {
+  const needsBackfill =
+    mergedEvents.length > 0 &&
+    (blobEvents.length === 0 || mergedEvents.length > blobEvents.length);
+
+  if (!needsBackfill) {
+    return;
+  }
+
+  try {
+    await saveEvents(mergedEvents);
+    console.log(
+      `Migrated/updated ${mergedEvents.length} events to blob storage (file: ${fileEvents.length}, blob: ${blobEvents.length})`
+    );
+  } catch (migrationError) {
+    console.error("Error migrating events to blob:", migrationError);
+    // Continue anyway - return merged events
+  }
+}
+
+async function getProductionEvents(token: string): Promise<EventPoster[]> {
+  const blobEvents = await readEventsFromBlob(token);
+  const fileEvents = await readEventsFromFile(
+    "Error reading events from file:"
+  );
+  const mergedEvents = mergeEventSources(fileEvents, blobEvents);
+
+  await backfillBlobFromMerge(mergedEvents, fileEvents, blobEvents);
+
+  return mergedEvents;
+}
+
 // Read events from JSON file or Blob Storage
 export async function getEvents(): Promise<EventPoster[]> {
   // Disable caching to ensure fresh data in development
   unstable_noStore();
 
+  const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+
   // In production, use Blob Storage with fallback and merge with committed JSON file
-  if (
-    process.env.NODE_ENV === "production" &&
-    process.env.BLOB_READ_WRITE_TOKEN
-  ) {
-    let blobEvents: EventPoster[] = [];
-    let fileEvents: EventPoster[] = [];
-
-    // Try to read from blob storage
-    try {
-      const { list } = await import("@vercel/blob");
-      const blobs = await list({
-        prefix: EVENTS_BLOB_PATH,
-        token: process.env.BLOB_READ_WRITE_TOKEN,
-      });
-
-      if (blobs.blobs.length > 0) {
-        const blob = blobs.blobs[0];
-        const response = await fetch(blob.url);
-        const fileContents = await response.text();
-        blobEvents = JSON.parse(fileContents) as EventPoster[];
-      }
-    } catch (error) {
-      console.error("Error reading events from blob:", error);
-    }
-
-    // Try to read from committed JSON file
-    try {
-      const fileContents = await readFile(EVENTS_FILE_PATH, "utf-8");
-      fileEvents = JSON.parse(fileContents) as EventPoster[];
-    } catch (fileError) {
-      // File doesn't exist or can't be read - that's okay
-      if (
-        !(
-          fileError instanceof Error &&
-          "code" in fileError &&
-          fileError.code === "ENOENT"
-        )
-      ) {
-        console.error("Error reading events from file:", fileError);
-      }
-    }
-
-    // Merge events: combine blob and file events, removing duplicates by ID
-    const allEventsMap = new Map<string, EventPoster>();
-
-    // First add file events (these are the source of truth for existing data)
-    for (const event of fileEvents) {
-      allEventsMap.set(event.id, event);
-    }
-
-    // Then add/override with blob events (these have the latest updates)
-    for (const event of blobEvents) {
-      allEventsMap.set(event.id, event);
-    }
-
-    const mergedEvents = Array.from(allEventsMap.values());
-
-    // Always ensure blob is up to date with merged data (if we have any events)
-    // Only migrate if blob is empty or has fewer events than merged
-    if (
-      mergedEvents.length > 0 &&
-      (blobEvents.length === 0 || mergedEvents.length > blobEvents.length)
-    ) {
-      try {
-        await saveEvents(mergedEvents);
-        console.log(
-          `Migrated/updated ${mergedEvents.length} events to blob storage (file: ${fileEvents.length}, blob: ${blobEvents.length})`
-        );
-      } catch (migrationError) {
-        console.error("Error migrating events to blob:", migrationError);
-        // Continue anyway - return merged events
-      }
-    }
-
-    return mergedEvents;
+  if (process.env.NODE_ENV === "production" && blobToken) {
+    return await getProductionEvents(blobToken);
   }
 
   // In development, use local file system
-  try {
-    const fileContents = await readFile(EVENTS_FILE_PATH, "utf-8");
-    const events = JSON.parse(fileContents) as EventPoster[];
-    return events;
-  } catch (error) {
-    // If file doesn't exist or is invalid, return empty array
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-      return [];
-    }
-    console.error("Error reading events:", error);
-    return [];
-  }
+  return await readEventsFromFile("Error reading events:");
 }
 
 // Write events to JSON file or Blob Storage
@@ -272,6 +287,275 @@ async function saveEvents(events: EventPoster[]): Promise<void> {
   }
 }
 
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
+const DEFAULT_IMAGE_WIDTH = 1200;
+const DEFAULT_IMAGE_HEIGHT = 1600;
+const DEFAULT_GO_LIVE_DAYS = 15;
+
+// NOTE: `strictNullChecks` is off in this repo's tsconfig, so TypeScript will
+// not narrow these unions on the falsy branch of an `ok` check. Declaring
+// `error` as optional on the success arm keeps `result.error` addressable
+// after an `if (!result.ok)` guard without weakening the success payloads.
+type ImageDimensionsResult =
+  | { error?: string; height: number; ok: true; width: number }
+  | { error: string; ok: false };
+
+type BlobUploadResult =
+  | { error?: string; ok: true; url: string }
+  | { error: string; ok: false };
+
+type BuiltEventsResult =
+  | { error?: string; events: EventPoster[]; ok: true }
+  | { error: string; ok: false };
+
+// Collect `image0`, `image1`, ... from FormData (legacy indexed submission).
+function collectIndexedImages(formData: FormData): File[] {
+  const images: File[] = [];
+  let index = 0;
+
+  while (true) {
+    const image = formData.get(`image${index}`) as File | null;
+    if (!(image && image instanceof File) || image.size === 0) {
+      break;
+    }
+    images.push(image);
+    index++;
+  }
+
+  return images;
+}
+
+function collectRepeatedImages(formData: FormData): File[] {
+  return formData.getAll("image").filter((img) => {
+    return img instanceof File && img.size > 0;
+  }) as File[];
+}
+
+function collectSingleImage(formData: FormData): File[] {
+  const image = formData.get("image") as File;
+  return image && image instanceof File && image.size > 0 ? [image] : [];
+}
+
+// Upload flow: natural multi-file submission first, indexed names as fallback.
+function collectUploadImages(formData: FormData, flyerType: string): File[] {
+  if (flyerType !== "multi") {
+    return collectSingleImage(formData);
+  }
+
+  const repeated = collectRepeatedImages(formData);
+  if (repeated.length > 0) {
+    return repeated;
+  }
+
+  return collectIndexedImages(formData);
+}
+
+// Update flow: indexed names first, natural multi-file submission as fallback.
+function collectUpdateImages(formData: FormData, flyerType: string): File[] {
+  if (flyerType !== "multi") {
+    return collectSingleImage(formData);
+  }
+
+  const indexed = collectIndexedImages(formData);
+  if (indexed.length > 0) {
+    return indexed;
+  }
+
+  return collectRepeatedImages(formData);
+}
+
+// Returns an error message, or null when every file is an acceptable image.
+function validateImageFiles(images: File[]): string | null {
+  for (const image of images) {
+    if (!image.type.startsWith("image/")) {
+      return "All files must be images";
+    }
+
+    if (image.size > MAX_IMAGE_SIZE) {
+      return "Each image size must be less than 10MB";
+    }
+  }
+
+  return null;
+}
+
+// Read pixel dimensions via sharp, falling back to defaults on soft failures.
+async function resolveImageDimensions(
+  image: File,
+  position: number
+): Promise<ImageDimensionsResult> {
+  try {
+    const arrayBuffer = await image.arrayBuffer();
+    if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+      console.error(`Image ${position} has empty or invalid data`);
+      return {
+        ok: false,
+        error: `Image ${position} appears to be empty or corrupted. Please try uploading again.`,
+      };
+    }
+
+    const imageBuffer = Buffer.from(arrayBuffer);
+    const metadata = await sharp(imageBuffer).metadata();
+    return {
+      ok: true,
+      width: metadata.width || DEFAULT_IMAGE_WIDTH,
+      height: metadata.height || DEFAULT_IMAGE_HEIGHT,
+    };
+  } catch (sharpError) {
+    console.error(`Error processing image ${position} with sharp:`, sharpError);
+
+    // If sharp fails, use default dimensions and continue.
+    // The image will still be uploaded, just with default dimensions.
+    // Only fail if it's a critical error (not just dimension extraction).
+    if (
+      sharpError instanceof Error &&
+      sharpError.message.includes("Input buffer")
+    ) {
+      return {
+        ok: false,
+        error: `Image ${position} could not be processed. The file may be corrupted or in an unsupported format.`,
+      };
+    }
+
+    return {
+      ok: true,
+      width: DEFAULT_IMAGE_WIDTH,
+      height: DEFAULT_IMAGE_HEIGHT,
+    };
+  }
+}
+
+async function uploadImageToBlob(
+  blobPath: string,
+  image: File,
+  token: string | undefined,
+  position: number
+): Promise<BlobUploadResult> {
+  try {
+    const blob = await put(blobPath, image, {
+      access: "public",
+      token,
+    });
+    return { ok: true, url: blob.url };
+  } catch (blobError) {
+    console.error(`Error uploading image ${position} to blob:`, blobError);
+    // Return error instead of throwing so callers can surface it verbatim
+    return {
+      ok: false,
+      error: `Failed to upload image ${position}: ${blobError instanceof Error ? blobError.message : "Unknown error"}`,
+    };
+  }
+}
+
+interface BuildEventsParams {
+  baseId: string;
+  eventDate: string;
+  flyerType: string;
+  goLiveDays: number;
+  images: File[];
+  name: string;
+  token: string | undefined;
+}
+
+// Upload every image and build the matching EventPoster records.
+async function buildEventsFromImages({
+  baseId,
+  eventDate,
+  flyerType,
+  goLiveDays,
+  images,
+  name,
+  token,
+}: BuildEventsParams): Promise<BuiltEventsResult> {
+  const blobPrefix = process.env.CMS_BLOB_PREFIX || "events";
+  const isMultiPage = flyerType === "multi" && images.length > 1;
+  const newEvents: EventPoster[] = [];
+  let position = 0;
+
+  for (const image of images) {
+    position++;
+
+    // Generate ID with numeric suffix for multi-page (for grouping)
+    // Single-page: event-123-abc (no suffix)
+    // Multi-page: event-123-abc1, event-123-abc2, etc. (with numeric suffix)
+    const eventId = isMultiPage ? `${baseId}${position}` : baseId;
+
+    const dimensions = await resolveImageDimensions(image, position);
+    if (!dimensions.ok) {
+      return { ok: false, error: dimensions.error };
+    }
+
+    const upload = await uploadImageToBlob(
+      `${blobPrefix}/${eventId}`,
+      image,
+      token,
+      position
+    );
+    if (!upload.ok) {
+      return { ok: false, error: upload.error };
+    }
+
+    newEvents.push({
+      id: eventId,
+      src: upload.url,
+      alt: name,
+      height: dimensions.height,
+      width: dimensions.width,
+      eventDate,
+      // Ensure minimum 1 day, default to 15
+      goLiveDays: goLiveDays >= 1 ? goLiveDays : DEFAULT_GO_LIVE_DAYS,
+    });
+  }
+
+  return { ok: true, events: newEvents };
+}
+
+// Map a thrown error onto a user-facing message.
+function describeEventError(error: unknown, fallback: string): string {
+  if (!(error instanceof Error)) {
+    return fallback;
+  }
+
+  if (error.message.includes("sharp")) {
+    return "Error processing image. The image file may be corrupted or in an unsupported format.";
+  }
+  if (error.message.includes("blob")) {
+    return "Error uploading image to storage. Please try again or check your connection.";
+  }
+  if (error.message.includes("timeout")) {
+    return "Upload timed out. The image may be too large. Please try a smaller file.";
+  }
+
+  return error.message;
+}
+
+// Delete the blob-hosted images backing an event group. Failures are logged.
+async function deleteEventGroupBlobs(
+  eventsToDelete: EventPoster[],
+  errorLabel: string
+): Promise<void> {
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) {
+    return;
+  }
+
+  for (const eventToDelete of eventsToDelete) {
+    if (!eventToDelete.src.startsWith("https://")) {
+      continue;
+    }
+
+    try {
+      // Extract blob pathname from URL
+      const url = new URL(eventToDelete.src);
+      const blobPath = url.pathname.slice(1); // Remove leading slash
+      await del(blobPath, { token });
+    } catch (blobError) {
+      // Log but don't fail if blob deletion fails
+      console.error(errorLabel, blobError);
+    }
+  }
+}
+
 // Upload event flyer
 export async function uploadEventFlyer(
   _prevState: EventActionState,
@@ -287,7 +571,8 @@ export async function uploadEventFlyer(
   }
 
   // Check for Vercel Blob token
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!blobToken) {
     return {
       success: false,
       error:
@@ -300,41 +585,13 @@ export async function uploadEventFlyer(
     const eventDate = formData.get("eventDate") as string;
     const flyerType = (formData.get("flyerType") as string) || "single";
     const goLiveDaysStr = formData.get("goLiveDays") as string;
-    const goLiveDays = goLiveDaysStr ? Number.parseInt(goLiveDaysStr, 10) : 15;
+    const goLiveDays = goLiveDaysStr
+      ? Number.parseInt(goLiveDaysStr, 10)
+      : DEFAULT_GO_LIVE_DAYS;
 
     // Get all images from FormData
     // When file input has multiple attribute, browser submits all files with same name "image"
-    // Use getAll to get all files, or get for single file
-    const images: File[] = [];
-
-    if (flyerType === "multi") {
-      // Multi-page: try getAll('image') first (natural form submission)
-      const allImages = formData.getAll("image");
-      const validImages = allImages.filter((img) => {
-        return img instanceof File && img.size > 0;
-      }) as File[];
-
-      if (validImages.length > 0) {
-        images.push(...validImages);
-      } else {
-        // Fallback: try indexed images (image0, image1, etc.) for backward compatibility
-        let index = 0;
-        while (true) {
-          const image = formData.get(`image${index}`) as File | null;
-          if (!(image && image instanceof File) || image.size === 0) {
-            break;
-          }
-          images.push(image);
-          index++;
-        }
-      }
-    } else {
-      // Single-page: get single image
-      const image = formData.get("image") as File;
-      if (image && image instanceof File && image.size > 0) {
-        images.push(image);
-      }
-    }
+    const images = collectUploadImages(formData, flyerType);
 
     if (images.length === 0) {
       return {
@@ -344,21 +601,12 @@ export async function uploadEventFlyer(
     }
 
     // Validate all images
-    const maxSize = 10 * 1024 * 1024; // 10MB
-    for (const image of images) {
-      if (!image.type.startsWith("image/")) {
-        return {
-          success: false,
-          error: "All files must be images",
-        };
-      }
-
-      if (image.size > maxSize) {
-        return {
-          success: false,
-          error: "Each image size must be less than 10MB",
-        };
-      }
+    const imageError = validateImageFiles(images);
+    if (imageError) {
+      return {
+        success: false,
+        error: imageError,
+      };
     }
 
     // Validate input (using first image for schema validation)
@@ -384,89 +632,25 @@ export async function uploadEventFlyer(
     const events = await getEvents();
 
     // Upload all images and create event objects
-    const newEvents: EventPoster[] = [];
+    const built = await buildEventsFromImages({
+      baseId,
+      eventDate,
+      flyerType,
+      goLiveDays,
+      images,
+      name,
+      token: blobToken,
+    });
 
-    for (let i = 0; i < images.length; i++) {
-      const image = images[i];
-
-      // Generate ID with numeric suffix for multi-page (for grouping)
-      // Single-page: event-123-abc (no suffix)
-      // Multi-page: event-123-abc1, event-123-abc2, etc. (with numeric suffix)
-      const eventId =
-        flyerType === "multi" && images.length > 1
-          ? `${baseId}${i + 1}`
-          : baseId;
-
-      let width = 1200;
-      let height = 1600;
-
-      // Get image dimensions using sharp with error handling
-      try {
-        const arrayBuffer = await image.arrayBuffer();
-        if (!arrayBuffer || arrayBuffer.byteLength === 0) {
-          console.error(`Image ${i + 1} has empty or invalid data`);
-          return {
-            success: false,
-            error: `Image ${i + 1} appears to be empty or corrupted. Please try uploading again.`,
-          };
-        }
-        const imageBuffer = Buffer.from(arrayBuffer);
-        const metadata = await sharp(imageBuffer).metadata();
-        width = metadata.width || 1200;
-        height = metadata.height || 1600;
-      } catch (sharpError) {
-        console.error(
-          `Error processing image ${i + 1} with sharp:`,
-          sharpError
-        );
-        // If sharp fails, use default dimensions and continue
-        // The image will still be uploaded, just with default dimensions
-        // Only fail if it's a critical error (not just dimension extraction)
-        if (
-          sharpError instanceof Error &&
-          sharpError.message.includes("Input buffer")
-        ) {
-          return {
-            success: false,
-            error: `Image ${i + 1} could not be processed. The file may be corrupted or in an unsupported format.`,
-          };
-        }
-      }
-
-      // Upload image to Vercel Blob
-      const blobPrefix = process.env.CMS_BLOB_PREFIX || "events";
-      let blobUrl: string;
-      try {
-        const blob = await put(`${blobPrefix}/${eventId}`, image, {
-          access: "public",
-          token: process.env.BLOB_READ_WRITE_TOKEN,
-        });
-        blobUrl = blob.url;
-      } catch (blobError) {
-        console.error(`Error uploading image ${i + 1} to blob:`, blobError);
-        // Return error immediately instead of throwing
-        return {
-          success: false,
-          error: `Failed to upload image ${i + 1}: ${blobError instanceof Error ? blobError.message : "Unknown error"}`,
-        };
-      }
-
-      // Create event object
-      const newEvent: EventPoster = {
-        id: eventId,
-        src: blobUrl,
-        alt: name,
-        height,
-        width,
-        eventDate,
-        goLiveDays: goLiveDays >= 1 ? goLiveDays : 15, // Ensure minimum 1 day, default to 15
+    if (!built.ok) {
+      return {
+        success: false,
+        error: built.error,
       };
-
-      newEvents.push(newEvent);
     }
 
     // Add all new events
-    events.push(...newEvents);
+    events.push(...built.events);
 
     // Save to JSON file
     await saveEvents(events);
@@ -477,26 +661,10 @@ export async function uploadEventFlyer(
     };
   } catch (error) {
     console.error("Error uploading event:", error);
-    // Provide more specific error messages
-    let errorMessage = "Failed to upload event";
-    if (error instanceof Error) {
-      errorMessage = error.message;
-      // Check for specific error types
-      if (error.message.includes("sharp")) {
-        errorMessage =
-          "Error processing image. The image file may be corrupted or in an unsupported format.";
-      } else if (error.message.includes("blob")) {
-        errorMessage =
-          "Error uploading image to storage. Please try again or check your connection.";
-      } else if (error.message.includes("timeout")) {
-        errorMessage =
-          "Upload timed out. The image may be too large. Please try a smaller file.";
-      }
-    }
     // Ensure we always return a valid response object
     return {
       success: false,
-      error: errorMessage,
+      error: describeEventError(error, "Failed to upload event"),
     };
   }
 }
@@ -532,23 +700,7 @@ export async function deleteEvent(
     }
 
     // Delete all blob images for this event group
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
-      for (const eventToDelete of eventsToDelete) {
-        if (eventToDelete.src.startsWith("https://")) {
-          try {
-            // Extract blob pathname from URL
-            const url = new URL(eventToDelete.src);
-            const blobPath = url.pathname.slice(1); // Remove leading slash
-            await del(blobPath, {
-              token: process.env.BLOB_READ_WRITE_TOKEN,
-            });
-          } catch (blobError) {
-            // Log but don't fail if blob deletion fails
-            console.error("Error deleting blob:", blobError);
-          }
-        }
-      }
-    }
+    await deleteEventGroupBlobs(eventsToDelete, "Error deleting blob:");
 
     // Remove all events in the group from array
     const filteredEvents = removeEventGroup(events, baseId);
@@ -566,6 +718,98 @@ export async function deleteEvent(
       error: error instanceof Error ? error.message : "Failed to delete event",
     };
   }
+}
+
+interface ReplaceImagesParams {
+  baseId: string;
+  eventDate: string;
+  events: EventPoster[];
+  eventsToUpdate: EventPoster[];
+  flyerType: string;
+  formData: FormData;
+  goLiveDays: number;
+  name: string;
+  token: string | undefined;
+}
+
+// Swap every image in an event group for freshly uploaded ones.
+// Returns an error state, or null once the new group has been saved.
+async function replaceEventGroupImages({
+  baseId,
+  eventDate,
+  events,
+  eventsToUpdate,
+  flyerType,
+  formData,
+  goLiveDays,
+  name,
+  token,
+}: ReplaceImagesParams): Promise<EventActionState | null> {
+  // Get all new images from FormData
+  const newImages = collectUpdateImages(formData, flyerType);
+
+  if (newImages.length === 0) {
+    return {
+      success: false,
+      error: "Please select at least one image to replace",
+    };
+  }
+
+  // Validate all images
+  const imageError = validateImageFiles(newImages);
+  if (imageError) {
+    return {
+      success: false,
+      error: imageError,
+    };
+  }
+
+  // Delete old blob images
+  await deleteEventGroupBlobs(eventsToUpdate, "Error deleting old blob:");
+
+  // Upload new images and create updated event objects
+  const built = await buildEventsFromImages({
+    baseId,
+    eventDate,
+    flyerType,
+    goLiveDays,
+    images: newImages,
+    name,
+    token,
+  });
+
+  if (!built.ok) {
+    return {
+      success: false,
+      error: built.error,
+    };
+  }
+
+  // Save to JSON file
+  await saveEvents(replaceEventGroup(events, baseId, built.events));
+
+  return null;
+}
+
+// Apply metadata-only edits to every event in a group.
+function applyEventGroupMetadata(
+  events: EventPoster[],
+  baseId: string,
+  name: string,
+  eventDate: string,
+  goLiveDays: number
+): EventPoster[] {
+  return events.map((e) => {
+    if (isEventInGroup(e, baseId)) {
+      return {
+        ...e,
+        alt: name,
+        eventDate,
+        goLiveDays: goLiveDays >= 1 ? goLiveDays : DEFAULT_GO_LIVE_DAYS,
+      };
+    }
+    return e;
+  });
 }
 
 // Update event
@@ -598,7 +842,9 @@ export async function updateEvent(
     const name = formData.get("name") as string;
     const eventDate = formData.get("eventDate") as string;
     const goLiveDaysStr = formData.get("goLiveDays") as string;
-    const goLiveDays = goLiveDaysStr ? Number.parseInt(goLiveDaysStr, 10) : 15;
+    const goLiveDays = goLiveDaysStr
+      ? Number.parseInt(goLiveDaysStr, 10)
+      : DEFAULT_GO_LIVE_DAYS;
     const flyerType = (formData.get("flyerType") as string) || "single";
 
     if (!(eventId && name && eventDate)) {
@@ -645,177 +891,30 @@ export async function updateEvent(
 
     // If new images are provided, handle image replacement
     if (hasNewImages) {
-      // Get all new images from FormData
-      // Try indexed images first (image0, image1, etc.), then getAll('image'), then single 'image'
-      const newImages: File[] = [];
+      const replaceError = await replaceEventGroupImages({
+        baseId,
+        eventDate,
+        events,
+        eventsToUpdate,
+        flyerType,
+        formData,
+        goLiveDays,
+        name,
+        token: blobToken,
+      });
 
-      if (flyerType === "multi") {
-        // Multi-page: try to get indexed images first
-        let index = 0;
-        while (true) {
-          const image = formData.get(`image${index}`) as File | null;
-          if (!(image && image instanceof File) || image.size === 0) {
-            break;
-          }
-          newImages.push(image);
-          index++;
-        }
-
-        // If no indexed images found, try getAll('image') for multiple files with same name
-        if (newImages.length === 0) {
-          const allImages = formData.getAll("image") as File[];
-          newImages.push(
-            ...allImages.filter((img) => {
-              return img instanceof File && img.size > 0;
-            })
-          );
-        }
-      } else {
-        // Single-page: get single image
-        const image = formData.get("image") as File;
-        if (image && image instanceof File && image.size > 0) {
-          newImages.push(image);
-        }
+      if (replaceError) {
+        return replaceError;
       }
-
-      if (newImages.length === 0) {
-        return {
-          success: false,
-          error: "Please select at least one image to replace",
-        };
-      }
-
-      // Validate all images
-      const maxSize = 10 * 1024 * 1024; // 10MB
-      for (const image of newImages) {
-        if (!image.type.startsWith("image/")) {
-          return {
-            success: false,
-            error: "All files must be images",
-          };
-        }
-
-        if (image.size > maxSize) {
-          return {
-            success: false,
-            error: "Each image size must be less than 10MB",
-          };
-        }
-      }
-
-      // Delete old blob images
-      for (const oldEvent of eventsToUpdate) {
-        if (
-          oldEvent.src.startsWith("https://") &&
-          process.env.BLOB_READ_WRITE_TOKEN
-        ) {
-          try {
-            const url = new URL(oldEvent.src);
-            const blobPath = url.pathname.slice(1);
-            await del(blobPath, {
-              token: process.env.BLOB_READ_WRITE_TOKEN,
-            });
-          } catch (blobError) {
-            console.error("Error deleting old blob:", blobError);
-            // Continue even if deletion fails
-          }
-        }
-      }
-
-      // Upload new images and create updated event objects
-      const newEvents: EventPoster[] = [];
-      const blobPrefix = process.env.CMS_BLOB_PREFIX || "events";
-
-      for (let i = 0; i < newImages.length; i++) {
-        const image = newImages[i];
-
-        // Generate ID with numeric suffix for multi-page (for grouping)
-        const newEventId =
-          flyerType === "multi" && newImages.length > 1
-            ? `${baseId}${i + 1}`
-            : baseId;
-
-        let width = 1200;
-        let height = 1600;
-
-        // Get image dimensions using sharp with error handling
-        try {
-          const arrayBuffer = await image.arrayBuffer();
-          if (!arrayBuffer || arrayBuffer.byteLength === 0) {
-            console.error(`Image ${i + 1} has empty or invalid data`);
-            return {
-              success: false,
-              error: `Image ${i + 1} appears to be empty or corrupted. Please try uploading again.`,
-            };
-          }
-          const imageBuffer = Buffer.from(arrayBuffer);
-          const metadata = await sharp(imageBuffer).metadata();
-          width = metadata.width || 1200;
-          height = metadata.height || 1600;
-        } catch (sharpError) {
-          console.error(
-            `Error processing image ${i + 1} with sharp:`,
-            sharpError
-          );
-          // If sharp fails, use default dimensions and continue
-          // Only fail if it's a critical error (not just dimension extraction)
-          if (
-            sharpError instanceof Error &&
-            sharpError.message.includes("Input buffer")
-          ) {
-            return {
-              success: false,
-              error: `Image ${i + 1} could not be processed. The file may be corrupted or in an unsupported format.`,
-            };
-          }
-        }
-
-        // Upload image to Vercel Blob
-        let blobUrl: string;
-        try {
-          const blob = await put(`${blobPrefix}/${newEventId}`, image, {
-            access: "public",
-            token: blobToken,
-          });
-          blobUrl = blob.url;
-        } catch (blobError) {
-          console.error(`Error uploading image ${i + 1} to blob:`, blobError);
-          // Return error immediately instead of throwing
-          return {
-            success: false,
-            error: `Failed to upload image ${i + 1}: ${blobError instanceof Error ? blobError.message : "Unknown error"}`,
-          };
-        }
-
-        // Create updated event object
-        const updatedEvent: EventPoster = {
-          id: newEventId,
-          src: blobUrl,
-          alt: name,
-          height,
-          width,
-          eventDate,
-          goLiveDays: goLiveDays >= 1 ? goLiveDays : 15,
-        };
-
-        newEvents.push(updatedEvent);
-      }
-
-      // Save to JSON file
-      await saveEvents(replaceEventGroup(events, baseId, newEvents));
     } else {
       // No new images, just update metadata
-      const updatedEvents = events.map((e) => {
-        if (isEventInGroup(e, baseId)) {
-          return {
-            ...e,
-            alt: name,
-            eventDate,
-            goLiveDays: goLiveDays >= 1 ? goLiveDays : 15,
-          };
-        }
-        return e;
-      });
+      const updatedEvents = applyEventGroupMetadata(
+        events,
+        baseId,
+        name,
+        eventDate,
+        goLiveDays
+      );
 
       // Save to JSON file
       await saveEvents(updatedEvents);
@@ -828,24 +927,9 @@ export async function updateEvent(
   } catch (error) {
     console.error("Error updating event:", error);
     // Provide more specific error messages
-    let errorMessage = "Failed to update event";
-    if (error instanceof Error) {
-      errorMessage = error.message;
-      // Check for specific error types
-      if (error.message.includes("sharp")) {
-        errorMessage =
-          "Error processing image. The image file may be corrupted or in an unsupported format.";
-      } else if (error.message.includes("blob")) {
-        errorMessage =
-          "Error uploading image to storage. Please try again or check your connection.";
-      } else if (error.message.includes("timeout")) {
-        errorMessage =
-          "Upload timed out. The image may be too large. Please try a smaller file.";
-      }
-    }
     return {
       success: false,
-      error: errorMessage,
+      error: describeEventError(error, "Failed to update event"),
     };
   }
 }

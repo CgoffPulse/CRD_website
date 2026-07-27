@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { PromoPopupConfig } from "../actions/promoPopup";
@@ -21,7 +22,9 @@ export function ForcePushPromoSection({
 
   const handleForcePush = async () => {
     if (!promoPopup.enabled || promoPopup.images.length === 0) {
-      alert("Please enable the promo popup and add at least one image first.");
+      toast.error(
+        "Please enable the promo popup and add at least one image first."
+      );
       return;
     }
 
@@ -31,10 +34,10 @@ export function ForcePushPromoSection({
       if (result.success) {
         router.refresh();
       } else {
-        alert(result.error || "Failed to force push promo");
+        toast.error(result.error || "Failed to force push promo");
       }
     } catch (_error) {
-      alert("An error occurred while force pushing the promo");
+      toast.error("An error occurred while force pushing the promo");
     } finally {
       setIsLoading(false);
     }
@@ -47,10 +50,10 @@ export function ForcePushPromoSection({
       if (result.success) {
         router.refresh();
       } else {
-        alert(result.error || "Failed to disable force push");
+        toast.error(result.error || "Failed to disable force push");
       }
     } catch (_error) {
-      alert("An error occurred while disabling force push");
+      toast.error("An error occurred while disabling force push");
     } finally {
       setIsLoading(false);
     }

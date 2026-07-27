@@ -60,6 +60,140 @@ async function verifyAuth(): Promise<boolean> {
   return authCookie.value.trim() === expectedPassword;
 }
 
+function isFileNotFoundError(error: unknown): boolean {
+  return error instanceof Error && "code" in error && error.code === "ENOENT";
+}
+
+// Read + process the committed JSON config file. Throws if the file is
+// missing or malformed.
+async function readProcessedConfigFromFile(
+  defaultConfig: PromoPopupConfig
+): Promise<{ config: PromoPopupConfig; needsSave: boolean }> {
+  const fileContents = await readFile(PROMO_POPUP_FILE_PATH, "utf-8");
+  const config = JSON.parse(fileContents) as PromoPopupConfig;
+  return processPromoConfig(config, defaultConfig);
+}
+
+// Persist a migrated config, logging (but swallowing) any save failure.
+async function persistMigratedConfig(
+  config: PromoPopupConfig,
+  logMessage: string
+): Promise<void> {
+  try {
+    await savePromoPopup(config);
+  } catch (saveError) {
+    console.error(logMessage, saveError);
+  }
+}
+
+// Load the config from Blob Storage. Returns null when no blob exists yet.
+async function readPromoConfigFromBlob(
+  defaultConfig: PromoPopupConfig
+): Promise<PromoPopupConfig | null> {
+  const { list } = await import("@vercel/blob");
+  const blobs = await list({
+    prefix: PROMO_POPUP_BLOB_PATH,
+    token: process.env.BLOB_READ_WRITE_TOKEN,
+  });
+
+  if (blobs.blobs.length === 0) {
+    return null;
+  }
+
+  const blob = blobs.blobs[0];
+  const response = await fetch(blob.url);
+  const fileContents = await response.text();
+  const config = JSON.parse(fileContents) as PromoPopupConfig;
+
+  // Migrate and process config
+  const processedConfig = processPromoConfig(config, defaultConfig);
+
+  // Save if migration occurred
+  if (processedConfig.needsSave) {
+    await persistMigratedConfig(
+      processedConfig.config,
+      "Error saving migrated config:"
+    );
+  }
+
+  return processedConfig.config;
+}
+
+// Blob doesn't exist yet - try to read from committed JSON file and migrate
+async function migratePromoConfigFileToBlob(
+  defaultConfig: PromoPopupConfig
+): Promise<PromoPopupConfig> {
+  try {
+    const processedConfig = await readProcessedConfigFromFile(defaultConfig);
+
+    // Auto-migrate: save to blob storage. Continue anyway on failure - the
+    // config from the file is still returned.
+    try {
+      await savePromoPopup(processedConfig.config);
+      console.log("Migrated promo popup config to blob storage");
+    } catch (migrationError) {
+      console.error("Error migrating promo popup to blob:", migrationError);
+    }
+
+    return processedConfig.config;
+  } catch (fileError) {
+    // File doesn't exist or can't be read
+    if (isFileNotFoundError(fileError)) {
+      return defaultConfig;
+    }
+    console.error("Error reading promo popup config from file:", fileError);
+    return defaultConfig;
+  }
+}
+
+// In production, use Blob Storage with fallback to committed JSON file
+async function getProductionPromoPopup(
+  defaultConfig: PromoPopupConfig
+): Promise<PromoPopupConfig> {
+  try {
+    const configFromBlob = await readPromoConfigFromBlob(defaultConfig);
+    if (configFromBlob) {
+      return configFromBlob;
+    }
+    return await migratePromoConfigFileToBlob(defaultConfig);
+  } catch (error) {
+    console.error("Error reading promo popup config from blob:", error);
+    // Fallback to file system
+    try {
+      const processedConfig = await readProcessedConfigFromFile(defaultConfig);
+      return processedConfig.config;
+    } catch {
+      return defaultConfig;
+    }
+  }
+}
+
+// In development, use local file system
+async function getLocalPromoPopup(
+  defaultConfig: PromoPopupConfig
+): Promise<PromoPopupConfig> {
+  try {
+    const processedConfig = await readProcessedConfigFromFile(defaultConfig);
+
+    // Save if migration occurred
+    if (processedConfig.needsSave) {
+      await persistMigratedConfig(
+        processedConfig.config,
+        "Error saving migrated config:"
+      );
+    }
+
+    return processedConfig.config;
+  } catch (error) {
+    // If file doesn't exist or is invalid, return default config
+    if (isFileNotFoundError(error)) {
+      return defaultConfig;
+    }
+    console.error("Error reading promo popup config:", error);
+    return defaultConfig;
+  }
+}
+
 // Read promo popup config from JSON file or Blob Storage
 export async function getPromoPopup(): Promise<PromoPopupConfig> {
   unstable_noStore();
@@ -76,107 +210,14 @@ export async function getPromoPopup(): Promise<PromoPopupConfig> {
     forceGoLive: false,
   };
 
-  // In production, use Blob Storage with fallback to committed JSON file
   if (
     process.env.NODE_ENV === "production" &&
     process.env.BLOB_READ_WRITE_TOKEN
   ) {
-    try {
-      const { list } = await import("@vercel/blob");
-      const blobs = await list({
-        prefix: PROMO_POPUP_BLOB_PATH,
-        token: process.env.BLOB_READ_WRITE_TOKEN,
-      });
-
-      if (blobs.blobs.length > 0) {
-        const blob = blobs.blobs[0];
-        const response = await fetch(blob.url);
-        const fileContents = await response.text();
-        const config = JSON.parse(fileContents) as PromoPopupConfig;
-
-        // Migrate and process config
-        const processedConfig = processPromoConfig(config, defaultConfig);
-
-        // Save if migration occurred
-        if (processedConfig.needsSave) {
-          try {
-            await savePromoPopup(processedConfig.config);
-          } catch (saveError) {
-            console.error("Error saving migrated config:", saveError);
-          }
-        }
-
-        return processedConfig.config;
-      }
-
-      // Blob doesn't exist yet - try to read from committed JSON file and migrate
-      try {
-        const fileContents = await readFile(PROMO_POPUP_FILE_PATH, "utf-8");
-        const config = JSON.parse(fileContents) as PromoPopupConfig;
-
-        // Migrate and process config
-        const processedConfig = processPromoConfig(config, defaultConfig);
-
-        // Auto-migrate: save to blob storage
-        try {
-          await savePromoPopup(processedConfig.config);
-          console.log("Migrated promo popup config to blob storage");
-        } catch (migrationError) {
-          console.error("Error migrating promo popup to blob:", migrationError);
-          // Continue anyway - return the config from file
-        }
-
-        return processedConfig.config;
-      } catch (fileError) {
-        // File doesn't exist or can't be read
-        if (
-          fileError instanceof Error &&
-          "code" in fileError &&
-          fileError.code === "ENOENT"
-        ) {
-          return defaultConfig;
-        }
-        console.error("Error reading promo popup config from file:", fileError);
-        return defaultConfig;
-      }
-    } catch (error) {
-      console.error("Error reading promo popup config from blob:", error);
-      // Fallback to file system
-      try {
-        const fileContents = await readFile(PROMO_POPUP_FILE_PATH, "utf-8");
-        const config = JSON.parse(fileContents) as PromoPopupConfig;
-        const processedConfig = processPromoConfig(config, defaultConfig);
-        return processedConfig.config;
-      } catch {
-        return defaultConfig;
-      }
-    }
+    return await getProductionPromoPopup(defaultConfig);
   }
 
-  // In development, use local file system
-  try {
-    const fileContents = await readFile(PROMO_POPUP_FILE_PATH, "utf-8");
-    const config = JSON.parse(fileContents) as PromoPopupConfig;
-    const processedConfig = processPromoConfig(config, defaultConfig);
-
-    // Save if migration occurred
-    if (processedConfig.needsSave) {
-      try {
-        await savePromoPopup(processedConfig.config);
-      } catch (saveError) {
-        console.error("Error saving migrated config:", saveError);
-      }
-    }
-
-    return processedConfig.config;
-  } catch (error) {
-    // If file doesn't exist or is invalid, return default config
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-      return defaultConfig;
-    }
-    console.error("Error reading promo popup config:", error);
-    return defaultConfig;
-  }
+  return await getLocalPromoPopup(defaultConfig);
 }
 
 // Process promo config: handle migration and expiration
@@ -388,7 +429,7 @@ export async function uploadPromoImage(
 
     // Generate unique ID
     const timestamp = Date.now();
-    const randomStr = Math.random().toString(36).substring(2, 9);
+    const randomStr = Math.random().toString(36).slice(2, 9);
     const imageId = `promo-${timestamp}-${randomStr}`;
 
     // Get image dimensions using sharp
@@ -568,7 +609,7 @@ export async function permanentlyDeletePromoImage(
       try {
         // Extract blob pathname from URL
         const url = new URL(imageToDelete.src);
-        const blobPath = url.pathname.substring(1); // Remove leading slash
+        const blobPath = url.pathname.slice(1); // Remove leading slash
         await del(blobPath, {
           token: process.env.BLOB_READ_WRITE_TOKEN,
         });
@@ -924,7 +965,7 @@ export async function forcePushPromo(): Promise<{
   success: boolean;
   error?: string;
 }> {
-  return togglePromoForceGoLive(true);
+  return await togglePromoForceGoLive(true);
 }
 
 export async function togglePromoForceGoLive(

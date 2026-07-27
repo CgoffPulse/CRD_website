@@ -3,8 +3,10 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import type { PromoImage } from "../actions/promoPopup";
 import { deletePromoImage } from "../actions/promoPopup";
 import { EditPromoDialog } from "./EditPromoDialog";
@@ -21,15 +23,19 @@ export function PromoImagesList({
   linkText,
 }: PromoImagesListProps) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [archivingId, setArchivingId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const handleArchive = async (imageId: string) => {
-    if (
-      !confirm(
-        "Are you sure you want to archive this promo image? It will be moved to past promos and can be reinstated later."
-      )
-    ) {
+    const confirmed = await confirm({
+      description:
+        "Are you sure you want to archive this promo image? It will be moved to past promos and can be reinstated later.",
+      title: "Archive promo image",
+      confirmLabel: "Archive",
+      destructive: true,
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -40,11 +46,11 @@ export function PromoImagesList({
       if (result.success) {
         router.refresh();
       } else {
-        alert(result.error || "Failed to archive promo image");
+        toast.error(result.error || "Failed to archive promo image");
         setArchivingId(null);
       }
     } catch (_error) {
-      alert("An error occurred while archiving the promo image");
+      toast.error("An error occurred while archiving the promo image");
       setArchivingId(null);
     }
   };
@@ -78,10 +84,13 @@ export function PromoImagesList({
                       src={image.src}
                     />
                   ) : (
-                    <img
+                    <Image
                       alt={image.alt}
-                      className="h-full w-full object-cover"
+                      className="object-cover"
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       src={image.src}
+                      unoptimized
                     />
                   )}
                 </div>

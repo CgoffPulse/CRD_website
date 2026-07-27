@@ -68,7 +68,7 @@ export function ReinstatePromoDialog({
     {}
   );
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (durationDays < 1) {
       return;
@@ -102,10 +102,13 @@ export function ReinstatePromoDialog({
                   src={image.src}
                 />
               ) : (
-                <img
+                <Image
                   alt={image.alt}
-                  className="h-full w-full object-cover"
+                  className="object-cover"
+                  fill
+                  sizes="(max-width: 500px) 100vw, 500px"
                   src={image.src}
+                  unoptimized
                 />
               )}
             </div>

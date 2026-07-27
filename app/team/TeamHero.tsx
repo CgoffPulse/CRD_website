@@ -4,6 +4,47 @@ import { type HTMLMotionProps, motion, useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+const TEAM_HERO_STYLES = `
+        @keyframes gradient-shift {
+          0%, 100% {
+            background-position: 0% 50%;
+          }
+          50% {
+            background-position: 100% 50%;
+          }
+        }
+        .animated-bg {
+          background: linear-gradient(-45deg, #000000, #1a1a1a, #000000, #0a0a0a) !important;
+          background-size: 400% 400% !important;
+          animation: gradient-shift 15s ease infinite;
+        }
+        @keyframes float {
+          0%, 100% {
+            transform: translateY(0px) rotate(0deg);
+          }
+          50% {
+            transform: translateY(-20px) rotate(5deg);
+          }
+        }
+        .floating-shape {
+          animation: float 6s ease-in-out infinite;
+        }
+        .floating-shape:nth-child(2) {
+          animation-delay: -2s;
+        }
+        .floating-shape:nth-child(3) {
+          animation-delay: -4s;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animated-bg {
+            animation: none !important;
+          }
+          .floating-shape {
+            animation: none !important;
+          }
+        }
+      `;
+
 type TeamHeroParagraphMotion = NonNullable<HTMLMotionProps<"p">["animate"]>;
 
 function teamHeroParagraphTarget(
@@ -150,50 +191,7 @@ export default function TeamHero() {
 
   return (
     <>
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-        @keyframes gradient-shift {
-          0%, 100% {
-            background-position: 0% 50%;
-          }
-          50% {
-            background-position: 100% 50%;
-          }
-        }
-        .animated-bg {
-          background: linear-gradient(-45deg, #000000, #1a1a1a, #000000, #0a0a0a) !important;
-          background-size: 400% 400% !important;
-          animation: gradient-shift 15s ease infinite;
-        }
-        @keyframes float {
-          0%, 100% {
-            transform: translateY(0px) rotate(0deg);
-          }
-          50% {
-            transform: translateY(-20px) rotate(5deg);
-          }
-        }
-        .floating-shape {
-          animation: float 6s ease-in-out infinite;
-        }
-        .floating-shape:nth-child(2) {
-          animation-delay: -2s;
-        }
-        .floating-shape:nth-child(3) {
-          animation-delay: -4s;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .animated-bg {
-            animation: none !important;
-          }
-          .floating-shape {
-            animation: none !important;
-          }
-        }
-      `,
-        }}
-      />
+      <style>{TEAM_HERO_STYLES}</style>
       <section className="relative flex min-h-0 w-full items-center justify-center overflow-hidden md:min-h-[70vh]">
         {/* Animated black background */}
         <div

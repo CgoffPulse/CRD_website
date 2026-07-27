@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   deleteResidentialListing,
   unarchiveResidentialListing,
@@ -22,10 +24,213 @@ interface ResidentialListingsListProps {
   listings: ResidentialListing[];
 }
 
+const THUMBNAIL_SIZES =
+  "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw";
+
+function isTestListingId(listingId: string): boolean {
+  return listingId.startsWith("residential-test");
+}
+
+function ListingThumbnail({ listing }: { listing: ResidentialListing }) {
+  if (!listing.imageSrc) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-muted">
+        <p className="text-muted-foreground text-sm">No image</p>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      alt={listing.title}
+      className="object-cover"
+      fill
+      sizes={THUMBNAIL_SIZES}
+      src={listing.imageSrc}
+      unoptimized={!listing.imageSrc.startsWith("https://")}
+    />
+  );
+}
+
+function archiveButtonLabel(
+  isPending: boolean,
+  archived: boolean | undefined
+): string {
+  if (isPending) {
+    return "Archiving...";
+  }
+  if (archived) {
+    return "Archived";
+  }
+  return "Archive";
+}
+
+interface ListingActionProps {
+  isPending: boolean;
+  listing: ResidentialListing;
+  onDelete: (listingId: string) => void;
+  onUnarchive: (listingId: string) => void;
+  showArchived: boolean;
+}
+
+function DeleteListingButton({
+  isPending,
+  listing,
+  onDelete,
+}: Pick<ListingActionProps, "isPending" | "listing" | "onDelete">) {
+  return (
+    <Button
+      className="w-full cursor-pointer bg-red-600 text-white hover:bg-red-700"
+      disabled={isPending}
+      onClick={() => {
+        onDelete(listing.id);
+      }}
+      size="sm"
+      variant="destructive"
+    >
+      {isPending ? "Deleting..." : "Delete"}
+    </Button>
+  );
+}
+
+function ListingActions({
+  isPending,
+  listing,
+  onDelete,
+  onUnarchive,
+  showArchived,
+}: ListingActionProps) {
+  const isTestListing = isTestListingId(listing.id);
+
+  if (listing.archived && showArchived) {
+    return (
+      <>
+        <Button
+          className="w-full cursor-pointer bg-green-600 text-white hover:bg-green-700"
+          disabled={isPending}
+          onClick={() => {
+            onUnarchive(listing.id);
+          }}
+          size="sm"
+        >
+          {isPending ? "Unarchiving..." : "Unarchive"}
+        </Button>
+        {isTestListing && (
+          <DeleteListingButton
+            isPending={isPending}
+            listing={listing}
+            onDelete={onDelete}
+          />
+        )}
+      </>
+    );
+  }
+
+  if (isTestListing) {
+    return (
+      <DeleteListingButton
+        isPending={isPending}
+        listing={listing}
+        onDelete={onDelete}
+      />
+    );
+  }
+
+  return (
+    <Button
+      className="w-full cursor-pointer bg-purple-600 text-white hover:bg-purple-700"
+      disabled={isPending || listing.archived}
+      onClick={() => {
+        onDelete(listing.id);
+      }}
+      size="sm"
+    >
+      {archiveButtonLabel(isPending, listing.archived)}
+    </Button>
+  );
+}
+
+interface ListingCardProps extends ListingActionProps {
+  onEdit: (listing: ResidentialListing) => void;
+}
+
+function ListingCard({
+  isPending,
+  listing,
+  onDelete,
+  onEdit,
+  onUnarchive,
+  showArchived,
+}: ListingCardProps) {
+  return (
+    <Card>
+      <CardHeader>
+        {listing.archived && (
+          <div className="mb-2 flex justify-center">
+            <span className="rounded bg-purple-100 px-2 py-1 text-purple-800 text-xs">
+              Archived
+            </span>
+          </div>
+        )}
+        <CardTitle className="text-base">{listing.title}</CardTitle>
+        <CardDescription>
+          {listing.location}
+          {listing.mlsNumber && (
+            <span className="ml-2 text-xs">MLS#: {listing.mlsNumber}</span>
+          )}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="relative aspect-video w-full overflow-hidden rounded-lg border">
+          <ListingThumbnail listing={listing} />
+        </div>
+        <div className="space-y-2">
+          <p className="font-semibold text-lg">{listing.price}</p>
+          {listing.galleryImages && listing.galleryImages.length > 0 && (
+            <p className="text-muted-foreground text-xs">
+              {listing.galleryImages.length} gallery image
+              {listing.galleryImages.length === 1 ? "" : "s"}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-col gap-2">
+          <Button
+            className="w-full cursor-pointer bg-gray-100 text-black transition-colors hover:bg-gray-200"
+            onClick={() => {
+              const href = `/residential#listing-${listing.id}`;
+              window.open(href, "_blank");
+            }}
+            size="sm"
+          >
+            Preview Listing
+          </Button>
+          <Button
+            className="w-full cursor-pointer bg-black text-white transition-colors hover:bg-gray-900"
+            onClick={() => {
+              onEdit(listing);
+            }}
+            size="sm"
+          >
+            Edit Listing
+          </Button>
+          <ListingActions
+            isPending={isPending}
+            listing={listing}
+            onDelete={onDelete}
+            onUnarchive={onUnarchive}
+            showArchived={showArchived}
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function ResidentialListingsList({
   listings,
 }: ResidentialListingsListProps) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [isPending, setIsPending] = useState<string | null>(null);
   const [editingListing, setEditingListing] =
     useState<ResidentialListing | null>(null);
@@ -64,12 +269,25 @@ export function ResidentialListingsList({
     return current;
   });
 
+  const revertOptimisticListings = () => {
+    setIsPending(null);
+    startTransition(() => {
+      updateOptimisticListings({ type: "reset", listings });
+    });
+  };
+
   const handleDelete = async (listingId: string) => {
-    const isTestListing = listingId.startsWith("residential-test");
+    const isTestListing = isTestListingId(listingId);
     const confirmMessage = isTestListing
       ? "Are you sure you want to delete this test listing? This action cannot be undone."
       : "Are you sure you want to archive this listing? You can show archived listings later.";
-    if (!confirm(confirmMessage)) {
+    const confirmed = await confirm({
+      confirmLabel: isTestListing ? "Delete" : "Archive",
+      description: confirmMessage,
+      destructive: true,
+      title: isTestListing ? "Delete listing" : "Archive listing",
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -87,23 +305,22 @@ export function ResidentialListingsList({
         setIsPending(null);
         router.refresh();
       } else {
-        alert(result.error || "Failed to delete listing");
-        setIsPending(null);
-        startTransition(() => {
-          updateOptimisticListings({ type: "reset", listings });
-        });
+        toast.error(result.error || "Failed to delete listing");
+        revertOptimisticListings();
       }
     } catch (_error) {
-      alert("An error occurred while deleting the listing");
-      setIsPending(null);
-      startTransition(() => {
-        updateOptimisticListings({ type: "reset", listings });
-      });
+      toast.error("An error occurred while deleting the listing");
+      revertOptimisticListings();
     }
   };
 
   const handleUnarchive = async (listingId: string) => {
-    if (!confirm("Are you sure you want to unarchive this listing?")) {
+    const confirmed = await confirm({
+      confirmLabel: "Unarchive",
+      description: "Are you sure you want to unarchive this listing?",
+      title: "Unarchive listing",
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -121,18 +338,12 @@ export function ResidentialListingsList({
         setIsPending(null);
         router.refresh();
       } else {
-        alert(result.error || "Failed to unarchive listing");
-        setIsPending(null);
-        startTransition(() => {
-          updateOptimisticListings({ type: "reset", listings });
-        });
+        toast.error(result.error || "Failed to unarchive listing");
+        revertOptimisticListings();
       }
     } catch (_error) {
-      alert("An error occurred while unarchiving the listing");
-      setIsPending(null);
-      startTransition(() => {
-        updateOptimisticListings({ type: "reset", listings });
-      });
+      toast.error("An error occurred while unarchiving the listing");
+      revertOptimisticListings();
     }
   };
 
@@ -177,138 +388,15 @@ export function ResidentialListingsList({
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {visibleListings.map((listing) => (
-            <Card key={listing.id}>
-              <CardHeader>
-                {listing.archived && (
-                  <div className="mb-2 flex justify-center">
-                    <span className="rounded bg-purple-100 px-2 py-1 text-purple-800 text-xs">
-                      Archived
-                    </span>
-                  </div>
-                )}
-                <CardTitle className="text-base">{listing.title}</CardTitle>
-                <CardDescription>
-                  {listing.location}
-                  {listing.mlsNumber && (
-                    <span className="ml-2 text-xs">
-                      MLS#: {listing.mlsNumber}
-                    </span>
-                  )}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="relative aspect-video w-full overflow-hidden rounded-lg border">
-                  {listing.imageSrc ? (
-                    listing.imageSrc.startsWith("https://") ? (
-                      <Image
-                        alt={listing.title}
-                        className="object-cover"
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        src={listing.imageSrc}
-                      />
-                    ) : (
-                      <img
-                        alt={listing.title}
-                        className="h-full w-full object-cover"
-                        src={listing.imageSrc}
-                      />
-                    )
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-muted">
-                      <p className="text-muted-foreground text-sm">No image</p>
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <p className="font-semibold text-lg">{listing.price}</p>
-                  {listing.galleryImages &&
-                    listing.galleryImages.length > 0 && (
-                      <p className="text-muted-foreground text-xs">
-                        {listing.galleryImages.length} gallery image
-                        {listing.galleryImages.length === 1 ? "" : "s"}
-                      </p>
-                    )}
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Button
-                    className="w-full cursor-pointer bg-gray-100 text-black transition-colors hover:bg-gray-200"
-                    onClick={() => {
-                      const href = `/residential#listing-${listing.id}`;
-                      window.open(href, "_blank");
-                    }}
-                    size="sm"
-                  >
-                    Preview Listing
-                  </Button>
-                  <Button
-                    className="w-full cursor-pointer bg-black text-white transition-colors hover:bg-gray-900"
-                    onClick={() => {
-                      setEditingListing(listing);
-                    }}
-                    size="sm"
-                  >
-                    Edit Listing
-                  </Button>
-                  {listing.archived && showArchived ? (
-                    <>
-                      <Button
-                        className="w-full cursor-pointer bg-green-600 text-white hover:bg-green-700"
-                        disabled={isPending === listing.id}
-                        onClick={() => {
-                          handleUnarchive(listing.id);
-                        }}
-                        size="sm"
-                      >
-                        {isPending === listing.id
-                          ? "Unarchiving..."
-                          : "Unarchive"}
-                      </Button>
-                      {listing.id.startsWith("residential-test") && (
-                        <Button
-                          className="w-full cursor-pointer bg-red-600 text-white hover:bg-red-700"
-                          disabled={isPending === listing.id}
-                          onClick={() => {
-                            handleDelete(listing.id);
-                          }}
-                          size="sm"
-                          variant="destructive"
-                        >
-                          {isPending === listing.id ? "Deleting..." : "Delete"}
-                        </Button>
-                      )}
-                    </>
-                  ) : listing.id.startsWith("residential-test") ? (
-                    <Button
-                      className="w-full cursor-pointer bg-red-600 text-white hover:bg-red-700"
-                      disabled={isPending === listing.id}
-                      onClick={() => {
-                        handleDelete(listing.id);
-                      }}
-                      size="sm"
-                      variant="destructive"
-                    >
-                      {isPending === listing.id ? "Deleting..." : "Delete"}
-                    </Button>
-                  ) : (
-                    <Button
-                      className="w-full cursor-pointer bg-purple-600 text-white hover:bg-purple-700"
-                      disabled={isPending === listing.id || listing.archived}
-                      onClick={() => {
-                        handleDelete(listing.id);
-                      }}
-                      size="sm"
-                    >
-                      {isPending === listing.id
-                        ? "Archiving..."
-                        : listing.archived
-                          ? "Archived"
-                          : "Archive"}
-                    </Button>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+            <ListingCard
+              isPending={isPending === listing.id}
+              key={listing.id}
+              listing={listing}
+              onDelete={handleDelete}
+              onEdit={setEditingListing}
+              onUnarchive={handleUnarchive}
+              showArchived={showArchived}
+            />
           ))}
         </div>
       )}

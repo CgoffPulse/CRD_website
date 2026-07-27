@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import type { PromoPopupConfig } from "../actions/promoPopup";
 import { deletePromoImage } from "../actions/promoPopup";
 import type { GroupedEventPoster } from "../types/eventPosters";
@@ -19,7 +21,6 @@ import { PromoImageUploadForm } from "./PromoImageUploadForm";
 
 interface CurrentPromoSectionProps {
   activeGroupedEvents: GroupedEventPoster[];
-  hasActiveEvents: boolean;
   isShowingEvents: boolean;
   isShowingPromo: boolean;
   promoPopup: PromoPopupConfig;
@@ -27,23 +28,26 @@ interface CurrentPromoSectionProps {
 
 export function CurrentPromoSection({
   promoPopup,
-  hasActiveEvents,
   activeGroupedEvents,
   isShowingPromo,
   isShowingEvents,
 }: CurrentPromoSectionProps) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [_isPending, startTransition] = useTransition();
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showUploadForm, setShowUploadForm] = useState(false);
 
-  const handleDelete = (imageId: string) => {
-    if (
-      !confirm(
-        "Are you sure you want to delete this image from the current popup? It will be moved to past promos."
-      )
-    ) {
+  const handleDelete = async (imageId: string) => {
+    const confirmed = await confirm({
+      description:
+        "Are you sure you want to delete this image from the current popup? It will be moved to past promos.",
+      title: "Delete promo image",
+      confirmLabel: "Delete",
+      destructive: true,
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -55,11 +59,11 @@ export function CurrentPromoSection({
         if (result.success) {
           router.refresh();
         } else {
-          alert(result.error || "Failed to delete promo image");
+          toast.error(result.error || "Failed to delete promo image");
           setDeletingId(null);
         }
       } catch (_error) {
-        alert("An error occurred while deleting the promo image");
+        toast.error("An error occurred while deleting the promo image");
         setDeletingId(null);
       }
     });
@@ -197,10 +201,13 @@ export function CurrentPromoSection({
                                   src={image.src}
                                 />
                               ) : (
-                                <img
+                                <Image
                                   alt={image.alt}
-                                  className="h-full w-full object-cover"
+                                  className="object-cover"
+                                  fill
+                                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                   src={image.src}
+                                  unoptimized
                                 />
                               )}
                             </div>
@@ -327,10 +334,13 @@ export function CurrentPromoSection({
                                   src={poster.src}
                                 />
                               ) : (
-                                <img
+                                <Image
                                   alt={poster.alt}
-                                  className="h-full w-full object-cover"
+                                  className="object-cover"
+                                  fill
+                                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                   src={poster.src}
+                                  unoptimized
                                 />
                               )}
                             </div>

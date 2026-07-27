@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -26,7 +27,7 @@ export function ForcePushEventSection({ events }: ForcePushEventSectionProps) {
 
   const handleForcePush = async () => {
     if (!selectedEventId) {
-      alert("Please select an event to force push.");
+      toast.error("Please select an event to force push.");
       return;
     }
 
@@ -37,10 +38,10 @@ export function ForcePushEventSection({ events }: ForcePushEventSectionProps) {
         router.refresh();
         setSelectedEventId("");
       } else {
-        alert(result.error || "Failed to force push event");
+        toast.error(result.error || "Failed to force push event");
       }
     } catch (_error) {
-      alert("An error occurred while force pushing the event");
+      toast.error("An error occurred while force pushing the event");
     } finally {
       setIsLoading(false);
     }
@@ -53,10 +54,10 @@ export function ForcePushEventSection({ events }: ForcePushEventSectionProps) {
       if (result.success) {
         router.refresh();
       } else {
-        alert(result.error || "Failed to disable force push");
+        toast.error(result.error || "Failed to disable force push");
       }
     } catch (_error) {
-      alert("An error occurred while disabling force push");
+      toast.error("An error occurred while disabling force push");
     } finally {
       setIsLoading(false);
     }
