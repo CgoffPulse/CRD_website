@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { verifyAuth } from "./actions/residentialListings";
-import { LoginForm } from "./residential/LoginForm";
+import { verifyAuth } from "./actions/residential-listings";
+import { LoginForm } from "./residential/login-form";
 
 export const metadata: Metadata = {
   title: "Admin CMS | Login",

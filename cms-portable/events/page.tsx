@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialogProvider } from "@/components/ui/confirm-dialog";
 import { Toaster } from "@/components/ui/sonner";
 import { getEvents, logout, verifyAuth } from "../actions/events";
-import { LoginForm } from "../components/LoginForm";
-import { EventsList } from "./EventsList";
-import { EventUploadForm } from "./EventUploadForm";
-import { ForcePushEventSection } from "./ForcePushEventSection";
+import { LoginForm } from "../components/login-form";
+import { EventUploadForm } from "./event-upload-form";
+import { EventsList } from "./events-list";
+import { ForcePushEventSection } from "./force-push-event-section";
 
 export const metadata: Metadata = {
   title: "Events CMS | Admin",

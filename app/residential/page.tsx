@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getResidentialListings } from "@/app/admin/actions/residentialListings";
-import AnimatedUnderline from "@/components/AnimatedUnderline";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
+import { getResidentialListings } from "@/app/admin/actions/residential-listings";
+import AnimatedUnderline from "@/components/animated-underline";
+import Footer from "@/components/footer";
+import Header from "@/components/header";
 import { SITE_NAME } from "@/lib/site-config";
-import { ListingsSkeleton } from "./ListingsSkeleton";
-import ResidentialAfterListings from "./ResidentialAfterListings";
-import ResidentialHero from "./ResidentialHero";
-import ResidentialListings from "./ResidentialListings";
-import ResidentialPageShell from "./ResidentialPageShell";
+import { ListingsSkeleton } from "./listings-skeleton";
+import ResidentialAfterListings from "./residential-after-listings";
+import ResidentialHero from "./residential-hero";
+import ResidentialListings from "./residential-listings";
+import ResidentialPageShell from "./residential-page-shell";
 
 const description =
   "RESIDE by CRD — residential listings and homes for sale across Northwest Arkansas, with local expertise from CRD Real Estate & Development.";

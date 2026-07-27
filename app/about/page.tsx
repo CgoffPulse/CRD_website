@@ -2,11 +2,11 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import AboutHero from "@/components/AboutHero";
-import AnimatedUnderline from "@/components/AnimatedUnderline";
-import ClientLogoBanner from "@/components/ClientLogoBanner";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
+import AboutHero from "@/components/about-hero";
+import AnimatedUnderline from "@/components/animated-underline";
+import ClientLogoBanner from "@/components/client-logo-banner";
+import Footer from "@/components/footer";
+import Header from "@/components/header";
 
 export default function AboutPage() {
   return (

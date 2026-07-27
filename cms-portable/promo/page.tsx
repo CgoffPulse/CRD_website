@@ -8,20 +8,20 @@ import {
   logout,
   verifyAuth,
 } from "../actions/events";
-import { getPromoPopup } from "../actions/promoPopup";
-import { LoginForm } from "../components/LoginForm";
+import { getPromoPopup } from "../actions/promo-popup";
+import { LoginForm } from "../components/login-form";
 import {
   getGroupedEventsWithinGoLivePeriod,
   getUpcomingEventsForPopup,
-} from "../lib/eventUtils";
-import { groupEventPosters } from "../types/eventPosters";
-import { CurrentPromoSection } from "./CurrentPromoSection";
-import { ForcePushPromoSection } from "./ForcePushPromoSection";
-import { PastPromosList } from "./PastPromosList";
-import { PromoConfigForm } from "./PromoConfigForm";
-import { PromoImagesList } from "./PromoImagesList";
-import { PromoImageUploadForm } from "./PromoImageUploadForm";
-import { PromoQueuedSection } from "./PromoQueuedSection";
+} from "../lib/event-utils";
+import { groupEventPosters } from "../types/event-posters";
+import { CurrentPromoSection } from "./current-promo-section";
+import { ForcePushPromoSection } from "./force-push-promo-section";
+import { PastPromosList } from "./past-promos-list";
+import { PromoConfigForm } from "./promo-config-form";
+import { PromoImageUploadForm } from "./promo-image-upload-form";
+import { PromoImagesList } from "./promo-images-list";
+import { PromoQueuedSection } from "./promo-queued-section";
 
 export const metadata: Metadata = {
   title: "Promo Popup CMS | Admin",

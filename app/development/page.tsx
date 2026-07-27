@@ -3,9 +3,9 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
-import AnimatedUnderline from "@/components/AnimatedUnderline";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
+import AnimatedUnderline from "@/components/animated-underline";
+import Footer from "@/components/footer";
+import Header from "@/components/header";
 import { DEVELOPMENT_FAQS } from "@/lib/development-faqs";
 
 function FaqItem({

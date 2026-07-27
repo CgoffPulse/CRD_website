@@ -145,7 +145,7 @@ Routes are based on your directory structure. If placed in `app/cms-portable/`:
 
 Default colors are generic (white/black). To customize:
 
-1. **Promo Popup Colors**: Edit the `actions/promoPopup.ts` file
+1. **Promo Popup Colors**: Edit the `actions/promo-popup.ts` file
    - Default `popupBgColor`: `#FFFFFF` (line 66)
    - Default `buttonColor`: `#000000` (line 67)
 
@@ -170,30 +170,30 @@ app/[your-cms-directory]/
 ├── README.md                   # This file
 ├── actions/                    # Server actions
 │   ├── events.ts              # Events CRUD operations
-│   └── promoPopup.ts          # Promo CRUD operations
+│   └── promo-popup.ts          # Promo CRUD operations
 ├── components/                 # Shared components
-│   └── LoginForm.tsx          # Authentication form
+│   └── login-form.tsx          # Authentication form
 ├── events/                     # Events CMS
 │   ├── page.tsx
-│   ├── EventUploadForm.tsx
-│   ├── EventEditForm.tsx
-│   ├── EventsList.tsx
-│   └── ForcePushEventSection.tsx
+│   ├── event-upload-form.tsx
+│   ├── event-edit-form.tsx
+│   ├── events-list.tsx
+│   └── force-push-event-section.tsx
 ├── promo/                      # Promo CMS
 │   ├── page.tsx
-│   ├── PromoConfigForm.tsx
-│   ├── PromoImageUploadForm.tsx
-│   ├── PromoImagesList.tsx
-│   ├── PromoQueuedSection.tsx
-│   ├── CurrentPromoSection.tsx
-│   ├── ForcePushPromoSection.tsx
-│   ├── PastPromosList.tsx
-│   ├── EditPromoDialog.tsx
-│   └── ReinstatePromoDialog.tsx
+│   ├── promo-config-form.tsx
+│   ├── promo-image-upload-form.tsx
+│   ├── promo-images-list.tsx
+│   ├── promo-queued-section.tsx
+│   ├── current-promo-section.tsx
+│   ├── force-push-promo-section.tsx
+│   ├── past-promos-list.tsx
+│   ├── edit-promo-dialog.tsx
+│   └── reinstate-promo-dialog.tsx
 ├── lib/                        # Utility functions
-│   └── eventUtils.ts          # Event date/display logic
+│   └── event-utils.ts          # Event date/display logic
 └── types/                      # TypeScript types
-    └── eventPosters.ts         # Event and grouped event types
+    └── event-posters.ts         # Event and grouped event types
 ```
 
 ## Integration Steps
@@ -212,7 +212,7 @@ app/[your-cms-directory]/
 ### Changing Default Colors
 
 1. **Promo Popup Default Colors**:
-   - Edit `actions/promoPopup.ts`
+   - Edit `actions/promo-popup.ts`
    - Change `popupBgColor` default (line 66)
    - Change `buttonColor` default (line 67)
 
@@ -232,7 +232,7 @@ Search and replace in component files:
 
 The CMS uses Vercel Blob Storage by default. To use a different storage solution:
 
-1. Edit `actions/events.ts` and `promoPopup.ts`
+1. Edit `actions/events.ts` and `promo-popup.ts`
 2. Replace `@vercel/blob` imports with your storage solution
 3. Update `put()`, `del()`, and `list()` calls accordingly
 

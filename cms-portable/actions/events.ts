@@ -13,7 +13,7 @@ import {
   isEventInGroup,
   removeEventGroup,
   replaceEventGroup,
-} from "../types/eventPosters";
+} from "../types/event-posters";
 
 // Configurable paths - can be overridden via environment variables
 const EVENTS_FILE_PATH =

@@ -3,7 +3,7 @@ import {
   getEventBaseId,
   removeEventGroup,
   replaceEventGroup,
-} from "./eventPosters.ts";
+} from "./event-posters.ts";
 
 function eventPoster(id) {
   return {

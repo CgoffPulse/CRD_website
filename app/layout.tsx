@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "../globals.css";
 import { Analytics } from "@vercel/analytics/react";
-import { MotionProvider } from "@/components/MotionProvider";
+import { MotionProvider } from "@/components/motion-provider";
 import { SiteJsonLd } from "@/components/site-json-ld";
 import {
   DEFAULT_DESCRIPTION,

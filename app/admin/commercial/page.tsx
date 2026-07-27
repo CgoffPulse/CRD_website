@@ -7,11 +7,11 @@ import {
   getCommercialListings,
   logout,
   verifyAuth,
-} from "../actions/commercialListings";
-import { CommercialListingsList } from "./CommercialListingsList";
-import { CommercialListingUploadForm } from "./CommercialListingUploadForm";
-import { JsonImportForm } from "./JsonImportForm";
-import { LoginForm } from "./LoginForm";
+} from "../actions/commercial-listings";
+import { CommercialListingUploadForm } from "./commercial-listing-upload-form";
+import { CommercialListingsList } from "./commercial-listings-list";
+import { JsonImportForm } from "./json-import-form";
+import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Commercial Listings CMS | Admin",

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getCommercialListings } from "@/app/admin/actions/commercialListings";
-import AnimatedUnderline from "@/components/AnimatedUnderline";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
+import { getCommercialListings } from "@/app/admin/actions/commercial-listings";
+import AnimatedUnderline from "@/components/animated-underline";
+import Footer from "@/components/footer";
+import Header from "@/components/header";
 import { SITE_NAME } from "@/lib/site-config";
-import CommercialAfterListings from "./CommercialAfterListings";
-import CommercialHero from "./CommercialHero";
-import CommercialListings from "./CommercialListings";
-import { ListingsSkeleton } from "./ListingsSkeleton";
+import CommercialAfterListings from "./commercial-after-listings";
+import CommercialHero from "./commercial-hero";
+import CommercialListings from "./commercial-listings";
+import { ListingsSkeleton } from "./listings-skeleton";
 
 const description =
   "Browse commercial property for sale and for lease in Northwest Arkansas — retail, office, land, and investment opportunities from CRD Real Estate & Development.";

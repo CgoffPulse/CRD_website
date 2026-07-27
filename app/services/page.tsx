@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import AnimatedUnderline from "@/components/AnimatedUnderline";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
+import AnimatedUnderline from "@/components/animated-underline";
+import Footer from "@/components/footer";
+import Header from "@/components/header";
 import { SITE_NAME } from "@/lib/site-config";
 
 const description =

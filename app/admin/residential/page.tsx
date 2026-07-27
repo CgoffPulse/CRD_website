@@ -7,11 +7,11 @@ import {
   getResidentialListings,
   logout,
   verifyAuth,
-} from "../actions/residentialListings";
-import { JsonImportForm } from "./JsonImportForm";
-import { LoginForm } from "./LoginForm";
-import { ResidentialListingsList } from "./ResidentialListingsList";
-import { ResidentialListingUploadForm } from "./ResidentialListingUploadForm";
+} from "../actions/residential-listings";
+import { JsonImportForm } from "./json-import-form";
+import { LoginForm } from "./login-form";
+import { ResidentialListingUploadForm } from "./residential-listing-upload-form";
+import { ResidentialListingsList } from "./residential-listings-list";
 
 export const metadata: Metadata = {
   title: "Residential Listings CMS | Admin",

@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
-import TeamHero from "./TeamHero";
-import TeamMemberCard from "./TeamMemberCard";
-import { TEAM_MEMBERS } from "./teamMembers";
+import Footer from "@/components/footer";
+import Header from "@/components/header";
+import TeamHero from "./team-hero";
+import TeamMemberCard from "./team-member-card";
+import { TEAM_MEMBERS } from "./team-members";
 
 export default function TeamPage() {
   return (

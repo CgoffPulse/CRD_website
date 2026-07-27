@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import AboutSection from "@/components/AboutSection";
-import ClientLogoBanner from "@/components/ClientLogoBanner";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
-import Hero from "@/components/Hero";
-import WorkWithCRD from "@/components/WorkWithCRD";
+import AboutSection from "@/components/about-section";
+import ClientLogoBanner from "@/components/client-logo-banner";
+import Footer from "@/components/footer";
+import Header from "@/components/header";
+import Hero from "@/components/hero";
+import WorkWithCRD from "@/components/work-with-crd";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
