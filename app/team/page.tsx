@@ -18,9 +18,7 @@ export default function TeamPage() {
           <div className="container mx-auto max-w-7xl px-6">
             <div className="space-y-16">
               {TEAM_MEMBERS.map((member) => {
-                return (
-                  <TeamMemberCard key={member.name} member={member} />
-                );
+                return <TeamMemberCard key={member.name} member={member} />;
               })}
             </div>
           </div>

@@ -18,11 +18,11 @@ import { EditPromoDialog } from "./EditPromoDialog";
 import { PromoImageUploadForm } from "./PromoImageUploadForm";
 
 interface CurrentPromoSectionProps {
-  promoPopup: PromoPopupConfig;
-  hasActiveEvents: boolean;
   activeGroupedEvents: GroupedEventPoster[];
-  isShowingPromo: boolean;
+  hasActiveEvents: boolean;
   isShowingEvents: boolean;
+  isShowingPromo: boolean;
+  promoPopup: PromoPopupConfig;
 }
 
 export function CurrentPromoSection({

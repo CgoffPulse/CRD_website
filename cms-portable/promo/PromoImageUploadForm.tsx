@@ -28,9 +28,9 @@ const promoImageSchema = z.object({
 });
 
 interface UploadState {
-  success?: boolean;
   error?: string;
   imageId?: string;
+  success?: boolean;
 }
 
 // React 19 pattern: useFormStatus in child component

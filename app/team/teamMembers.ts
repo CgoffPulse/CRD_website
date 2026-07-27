@@ -1,14 +1,14 @@
 export interface TeamMember {
-  name: string;
-  role: string;
-  email: string;
-  phoneDisplay: string;
-  phoneTel: string;
-  imageSrc: string;
-  imageAlt: string;
   bioParagraphs: string[];
+  email: string;
+  imageAlt: string;
   /** Desktop: image on the right when true (alternating layout) */
   imageRight: boolean;
+  imageSrc: string;
+  name: string;
+  phoneDisplay: string;
+  phoneTel: string;
+  role: string;
 }
 
 export const TEAM_MEMBERS: TeamMember[] = [

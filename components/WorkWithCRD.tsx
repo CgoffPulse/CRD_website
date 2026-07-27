@@ -2,11 +2,11 @@ import Link from "next/link";
 import AnimatedUnderline from "@/components/AnimatedUnderline";
 
 interface ServiceCardProps {
-  title: string;
   description: string;
   features: string[];
   href: string;
   mutedLine: string;
+  title: string;
 }
 
 function ServiceCard({

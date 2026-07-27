@@ -6,8 +6,8 @@ import { createPortal } from "react-dom";
 import type { ResidentialListing } from "@/app/admin/types/listings";
 
 interface ListingModalProps {
-  listing: ResidentialListing | null;
   isOpen: boolean;
+  listing: ResidentialListing | null;
   onClose: () => void;
 }
 
@@ -291,7 +291,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                 {listing.location}
               </p>
               {listing.mlsNumber && (
-                <p className="text-teal-100 text-sm">
+                <p className="text-sm text-teal-100">
                   MLS#: {listing.mlsNumber}
                 </p>
               )}
@@ -303,7 +303,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                 <h3 className="mb-6 font-bold text-2xl text-white md:text-3xl">
                   Description
                 </h3>
-                <p className="whitespace-pre-line text-teal-100 text-lg leading-relaxed md:text-xl">
+                <p className="whitespace-pre-line text-lg text-teal-100 leading-relaxed md:text-xl">
                   {listing.description}
                 </p>
               </div>
@@ -341,7 +341,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Interior */}
                     {listing.propertyDetails?.interior && (
                       <div>
-                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-lg text-white sm:mb-6 sm:text-xl md:text-2xl">
                           Interior
                         </h4>
                         <div className="space-y-3">
@@ -431,7 +431,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Property */}
                     {listing.propertyDetails?.property && (
                       <div>
-                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-lg text-white sm:mb-6 sm:text-xl md:text-2xl">
                           Property
                         </h4>
                         <div className="space-y-3">
@@ -533,7 +533,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Lot */}
                     {listing.propertyDetails?.lot && (
                       <div>
-                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-lg text-white sm:mb-6 sm:text-xl md:text-2xl">
                           Lot
                         </h4>
                         <div className="space-y-3">
@@ -564,7 +564,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Details */}
                     {listing.propertyDetails?.details && (
                       <div>
-                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-lg text-white sm:mb-6 sm:text-xl md:text-2xl">
                           Details
                         </h4>
                         <div className="space-y-3">
@@ -573,7 +573,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                               <span className="font-medium text-teal-300">
                                 Parcel number
                               </span>
-                              <span className="font-mono text-white text-sm">
+                              <span className="font-mono text-sm text-white">
                                 {listing.propertyDetails.details.parcelNumber}
                               </span>
                             </div>
@@ -599,12 +599,12 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Construction */}
                     {listing.propertyDetails?.construction && (
                       <div>
-                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-lg text-white sm:mb-6 sm:text-xl md:text-2xl">
                           Construction
                         </h4>
                         <div className="space-y-3">
                           <div>
-                            <h5 className="mb-2 font-semibold text-teal-100 text-sm">
+                            <h5 className="mb-2 font-semibold text-sm text-teal-100">
                               Type & Style
                             </h5>
                             <div className="ml-4 space-y-2">
@@ -639,7 +639,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                             </div>
                           </div>
                           <div>
-                            <h5 className="mb-2 font-semibold text-teal-100 text-sm">
+                            <h5 className="mb-2 font-semibold text-sm text-teal-100">
                               Materials
                             </h5>
                             <div className="ml-4 space-y-2">
@@ -684,7 +684,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                             </div>
                           </div>
                           <div>
-                            <h5 className="mb-2 font-semibold text-teal-100 text-sm">
+                            <h5 className="mb-2 font-semibold text-sm text-teal-100">
                               Condition
                             </h5>
                             <div className="ml-4 space-y-2">
@@ -725,7 +725,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Community & HOA */}
                     {listing.propertyDetails?.community && (
                       <div>
-                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-lg text-white sm:mb-6 sm:text-xl md:text-2xl">
                           Community & HOA
                         </h4>
                         <div className="space-y-3">
@@ -766,7 +766,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Location */}
                     {listing.propertyDetails?.location && (
                       <div>
-                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-lg text-white sm:mb-6 sm:text-xl md:text-2xl">
                           Location
                         </h4>
                         <div className="space-y-3">
@@ -787,7 +787,7 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
                     {/* Financial & Listing Details */}
                     {listing.propertyDetails?.financial && (
                       <div>
-                        <h4 className="mb-4 font-bold text-white text-lg sm:mb-6 sm:text-xl md:text-2xl">
+                        <h4 className="mb-4 font-bold text-lg text-white sm:mb-6 sm:text-xl md:text-2xl">
                           Financial & Listing Details
                         </h4>
                         <div className="space-y-3">
@@ -1006,9 +1006,9 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
     </div>
   );
 
-  return typeof document !== "undefined"
-    ? createPortal(modalContent, document.body)
-    : null;
+  return typeof document === "undefined"
+    ? null
+    : createPortal(modalContent, document.body);
 }
 
 interface ResidentialListingsProps {
@@ -1034,7 +1034,7 @@ export default function ResidentialListings({
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash;
-      if (hash && hash.startsWith("#listing-")) {
+      if (hash?.startsWith("#listing-")) {
         const listingId = hash.replace("#listing-", "");
         const listing = listings.find((l) => l.id === listingId);
         if (listing) {
@@ -1085,7 +1085,7 @@ export default function ResidentialListings({
   if (listings.length === 0) {
     return (
       <div className="py-12 text-center">
-        <p className="text-teal-50 text-lg">
+        <p className="text-lg text-teal-50">
           No listings available at this time.
         </p>
       </div>
@@ -1156,14 +1156,14 @@ export default function ResidentialListings({
                 <p className="mb-4 font-bold text-2xl text-white md:text-3xl">
                   {listing.price}
                 </p>
-                <p className="border-teal-600 border-l-4 pl-4 font-medium text-teal-50 text-sm md:text-base">
+                <p className="border-teal-600 border-l-4 pl-4 font-medium text-sm text-teal-50 md:text-base">
                   {listing.location}
                 </p>
               </div>
               <ul className="mb-6 grow space-y-2">
                 {listing.bullets.map((bullet, idx) => (
                   <li
-                    className="flex items-start gap-2 text-teal-50 text-sm md:text-base"
+                    className="flex items-start gap-2 text-sm text-teal-50 md:text-base"
                     key={idx}
                   >
                     <span className="font-semibold text-white">•</span>
@@ -1172,7 +1172,7 @@ export default function ResidentialListings({
                 ))}
               </ul>
               <div className="mt-auto">
-                <span className="inline-flex items-center gap-2 font-semibold text-white text-sm uppercase tracking-wide transition-all group-hover:gap-3">
+                <span className="inline-flex items-center gap-2 font-semibold text-sm text-white uppercase tracking-wide transition-all group-hover:gap-3">
                   View Listing
                   <svg
                     className="h-4 w-4 transform transition-transform group-hover:translate-x-1"

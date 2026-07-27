@@ -27,16 +27,16 @@ interface PromoConfigFormProps {
 }
 
 interface PromoConfigState {
-  success?: boolean;
   error?: string;
+  success?: boolean;
 }
 
 interface OptimisticConfig {
-  enabled: boolean;
-  linkUrl: string;
-  linkText: string;
-  popupBgColor: string;
   buttonColor: string;
+  enabled: boolean;
+  linkText: string;
+  linkUrl: string;
+  popupBgColor: string;
 }
 
 // React 19 pattern: useFormStatus in child component

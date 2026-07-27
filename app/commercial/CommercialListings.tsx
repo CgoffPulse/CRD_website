@@ -7,8 +7,8 @@ import type { CommercialListing } from "@/app/admin/types/listings";
 import AnimatedUnderline from "@/components/AnimatedUnderline";
 
 interface ListingModalProps {
-  listing: CommercialListing | null;
   isOpen: boolean;
+  listing: CommercialListing | null;
   onClose: () => void;
 }
 
@@ -756,9 +756,9 @@ function ListingModal({ listing, isOpen, onClose }: ListingModalProps) {
     </div>
   );
 
-  return typeof document !== "undefined"
-    ? createPortal(modalContent, document.body)
-    : null;
+  return typeof document === "undefined"
+    ? null
+    : createPortal(modalContent, document.body);
 }
 
 interface CommercialListingsProps {
@@ -786,7 +786,7 @@ export default function CommercialListings({
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash;
-      if (hash && hash.startsWith("#listing-")) {
+      if (hash?.startsWith("#listing-")) {
         const listingId = hash.replace("#listing-", "");
         const allListings = [...buyListings, ...leaseListings];
         const listing = allListings.find((l) => l.id === listingId);

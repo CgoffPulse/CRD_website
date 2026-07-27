@@ -8,8 +8,8 @@ import type { PromoPopupConfig } from "../actions/promoPopup";
 import { forcePushPromo, togglePromoForceGoLive } from "../actions/promoPopup";
 
 interface ForcePushPromoSectionProps {
-  promoPopup: PromoPopupConfig;
   hasActiveEvents: boolean;
+  promoPopup: PromoPopupConfig;
 }
 
 export function ForcePushPromoSection({

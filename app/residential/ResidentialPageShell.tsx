@@ -64,7 +64,7 @@ export default function ResidentialPageShell({
           }}
           transition={{
             duration: 5,
-            repeat: Infinity,
+            repeat: Number.POSITIVE_INFINITY,
             repeatType: "reverse",
           }}
         />

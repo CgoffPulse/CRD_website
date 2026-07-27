@@ -1,4 +1,27 @@
 export interface ResidentialPropertyDetails {
+  community?: {
+    features?: string;
+    security?: string;
+    subdivision?: string;
+  };
+  construction?: {
+    homeType?: string;
+    propertySubtype?: string;
+    materials?: string;
+    foundation?: string;
+    roof?: string;
+    newConstruction?: string;
+    yearBuilt?: string;
+  };
+  details?: {
+    parcelNumber?: string;
+    specialConditions?: string;
+  };
+  financial?: {
+    pricePerSquareFoot?: string;
+    annualTaxAmount?: string;
+    dateOnMarket?: string;
+  };
   interior?: {
     heating?: string;
     cooling?: string;
@@ -7,6 +30,13 @@ export interface ResidentialPropertyDetails {
     hasBasement?: string;
     totalStructureArea?: string;
     totalInteriorLivableArea?: string;
+  };
+  location?: {
+    region?: string;
+  };
+  lot?: {
+    size?: string;
+    features?: string;
   };
   property?: {
     parking?: {
@@ -19,39 +49,25 @@ export interface ResidentialPropertyDetails {
     exteriorFeatures?: string;
     fencing?: string;
   };
-  lot?: {
-    size?: string;
-    features?: string;
+}
+
+export interface CommercialPropertyDetails {
+  construction?: {
+    homeType?: string;
+    propertySubtype?: string;
   };
   details?: {
     parcelNumber?: string;
     specialConditions?: string;
-  };
-  construction?: {
-    homeType?: string;
-    propertySubtype?: string;
-    materials?: string;
-    foundation?: string;
-    roof?: string;
-    newConstruction?: string;
-    yearBuilt?: string;
-  };
-  community?: {
-    features?: string;
-    security?: string;
     subdivision?: string;
+  };
+  financial?: {
+    annualTaxAmount?: string;
+    dateOnMarket?: string;
   };
   location?: {
     region?: string;
   };
-  financial?: {
-    pricePerSquareFoot?: string;
-    annualTaxAmount?: string;
-    dateOnMarket?: string;
-  };
-}
-
-export interface CommercialPropertyDetails {
   lot?: {
     size?: string;
     features?: string;
@@ -60,56 +76,40 @@ export interface CommercialPropertyDetails {
     fencing?: string;
     exteriorFeatures?: string;
   };
-  details?: {
-    parcelNumber?: string;
-    specialConditions?: string;
-    subdivision?: string;
-  };
-  construction?: {
-    homeType?: string;
-    propertySubtype?: string;
-  };
-  location?: {
-    region?: string;
-  };
-  financial?: {
-    annualTaxAmount?: string;
-    dateOnMarket?: string;
-  };
 }
 
 export interface ResidentialListing {
-  id: string;
-  title: string;
-  price: string;
-  location: string;
-  imageSrc: string | null;
-  description?: string;
-  bullets: string[];
-  href: string;
-  mlsNumber?: string;
   agents?: Array<{ name: string; email?: string; phone?: string }>;
+  archived?: boolean;
+  bullets: string[];
+  description?: string;
+  galleryImages?: string[];
+  href: string;
+  id: string;
+  imageSrc: string | null;
+  location: string;
+  mlsNumber?: string;
   office?: string;
   officePhone?: string;
-  galleryImages?: string[];
+  price: string;
   propertyDetails?: ResidentialPropertyDetails;
-  archived?: boolean;
+  title: string;
 }
 
 export interface CommercialListing {
+  archived?: boolean;
+  bullets: string[];
+  description?: string;
+  galleryImages?: string[];
+  href: string;
   id: string;
-  title: string;
-  price?: string;
+  imageSrc: string | null;
+  isLease?: boolean;
   leaseRate?: string;
   location: string;
-  imageSrc: string | null;
-  description?: string;
-  bullets: string[];
-  href: string;
   mlsNumber?: string;
-  galleryImages?: string[];
-  propertyDetails?: CommercialPropertyDetails;
-  isLease?: boolean;
   pdfFlyer?: string;
-  archived?: boolean;
+  price?: string;
+  propertyDetails?: CommercialPropertyDetails;
+  title: string;
 }

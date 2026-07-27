@@ -16,9 +16,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { importResidentialListingsFromJson } from "../actions/residentialListings";
 
 interface ImportState {
-  success?: boolean;
   error?: string;
   importedCount?: number;
+  success?: boolean;
 }
 
 function SubmitButton() {

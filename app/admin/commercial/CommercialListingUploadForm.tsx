@@ -26,15 +26,15 @@ import { createCommercialListing } from "../actions/commercialListings";
 import { PropertyDetailsForm } from "../components/PropertyDetailsForm";
 
 interface UploadState {
-  success?: boolean;
   error?: string;
   listingId?: string;
+  success?: boolean;
 }
 
 interface OptimisticListing {
   id: string;
-  title: string;
   mode: "Buy" | "Lease";
+  title: string;
 }
 
 function SubmitButton() {

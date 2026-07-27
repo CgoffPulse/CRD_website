@@ -16,8 +16,8 @@ import { Label } from "@/components/ui/label";
 import { loginAction } from "../actions/events";
 
 interface LoginState {
-  success?: boolean;
   error?: string;
+  success?: boolean;
 }
 
 // React 19 pattern: useFormStatus in child component

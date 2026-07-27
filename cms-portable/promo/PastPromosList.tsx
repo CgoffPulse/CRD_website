@@ -11,9 +11,9 @@ import { EditPromoDialog } from "./EditPromoDialog";
 import { ReinstatePromoDialog } from "./ReinstatePromoDialog";
 
 interface PastPromosListProps {
-  pastPromos: PromoImage[];
-  linkUrl?: string | null;
   linkText?: string | null;
+  linkUrl?: string | null;
+  pastPromos: PromoImage[];
 }
 
 export function PastPromosList({

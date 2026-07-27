@@ -23,13 +23,13 @@ import type { ResidentialListing } from "../types/listings";
 
 interface ResidentialListingEditFormProps {
   listing: ResidentialListing;
-  open: boolean;
   onOpenChange: (open: boolean) => void;
+  open: boolean;
 }
 
 interface UpdateState {
-  success?: boolean;
   error?: string;
+  success?: boolean;
 }
 
 function SubmitButton() {

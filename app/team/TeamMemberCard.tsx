@@ -21,7 +21,9 @@ export default function TeamMemberCard({ member }: { member: TeamMember }) {
         <h2 className="mb-2 font-bold font-display text-2xl text-black md:text-3xl">
           {member.name}
         </h2>
-        <p className="mb-6 font-semibold text-gray-700 text-lg">{member.role}</p>
+        <p className="mb-6 font-semibold text-gray-700 text-lg">
+          {member.role}
+        </p>
         <div className="mb-6 space-y-1 text-gray-600 text-sm">
           <p>
             <a

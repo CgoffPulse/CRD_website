@@ -31,9 +31,9 @@ const eventSchema = z.object({
 });
 
 interface EventActionState {
-  success?: boolean;
   error?: string;
   eventId?: string;
+  success?: boolean;
 }
 
 // Authentication helper
@@ -67,8 +67,8 @@ const loginSchema = z.object({
 });
 
 interface LoginState {
-  success?: boolean;
   error?: string;
+  success?: boolean;
 }
 
 export async function loginAction(

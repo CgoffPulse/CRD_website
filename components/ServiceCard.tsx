@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 interface ServiceCardProps {
-  title: string;
   description: string;
   href: string;
+  title: string;
 }
 
 export default function ServiceCard({

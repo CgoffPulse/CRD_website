@@ -14,8 +14,8 @@ import type { PromoPopupConfig } from "../actions/promoPopup";
 import { togglePromoForceGoLive } from "../actions/promoPopup";
 
 interface PromoQueuedSectionProps {
-  promoPopup: PromoPopupConfig;
   hasActiveEvents: boolean;
+  promoPopup: PromoPopupConfig;
 }
 
 export function PromoQueuedSection({

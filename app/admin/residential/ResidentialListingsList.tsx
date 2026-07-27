@@ -226,7 +226,7 @@ export function ResidentialListingsList({
                     listing.galleryImages.length > 0 && (
                       <p className="text-muted-foreground text-xs">
                         {listing.galleryImages.length} gallery image
-                        {listing.galleryImages.length !== 1 ? "s" : ""}
+                        {listing.galleryImages.length === 1 ? "" : "s"}
                       </p>
                     )}
                 </div>

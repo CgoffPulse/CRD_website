@@ -18,7 +18,7 @@ export async function GET() {
   return NextResponse.json({
     passwordExists,
     passwordLength,
-    passwordFirstChar: passwordValue !== "NOT_SET" ? passwordValue[0] : null,
+    passwordFirstChar: passwordValue === "NOT_SET" ? null : passwordValue[0],
     passwordLastChar:
       passwordValue !== "NOT_SET" && passwordLength > 0
         ? passwordValue[passwordLength - 1]

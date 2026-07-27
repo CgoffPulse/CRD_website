@@ -16,27 +16,27 @@ const PROMO_POPUP_BLOB_PATH =
   process.env.CMS_PROMO_BLOB_PATH || "data/promoPopup.json";
 
 export interface PromoImage {
-  id: string;
-  src: string;
   alt: string;
-  height: number;
-  width: number;
   createdDate?: string; // ISO date string
   expirationDate?: string; // ISO date string, for reinstatements
-  lastUsedDate?: string; // ISO date string
+  height: number;
+  id: string;
   isArchived?: boolean; // Moved to past promos
+  lastUsedDate?: string; // ISO date string
+  src: string;
+  width: number;
 }
 
 export interface PromoPopupConfig {
-  enabled: boolean;
-  type: "single" | "carousel";
-  images: PromoImage[]; // Active promos only
-  pastPromos: PromoImage[]; // Archived promos
-  linkUrl: string | null;
-  linkText: string | null;
-  popupBgColor?: string; // Background color for popup (hex format, e.g., "#FFFFFF")
   buttonColor?: string; // Color for "Learn More" button (hex format, e.g., "#000000")
+  enabled: boolean;
   forceGoLive?: boolean; // If true, bypass normal priority logic and show promo even if events are active
+  images: PromoImage[]; // Active promos only
+  linkText: string | null;
+  linkUrl: string | null;
+  pastPromos: PromoImage[]; // Archived promos
+  popupBgColor?: string; // Background color for popup (hex format, e.g., "#FFFFFF")
+  type: "single" | "carousel";
 }
 
 // Authentication helper (reuse from events)
@@ -324,9 +324,9 @@ const promoImageSchema = z.object({
 });
 
 interface PromoActionState {
-  success?: boolean;
   error?: string;
   imageId?: string;
+  success?: boolean;
 }
 
 // Upload promo image

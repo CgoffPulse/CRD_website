@@ -23,13 +23,13 @@ import type { CommercialListing } from "../types/listings";
 
 interface CommercialListingEditFormProps {
   listing: CommercialListing;
-  open: boolean;
   onOpenChange: (open: boolean) => void;
+  open: boolean;
 }
 
 interface UpdateState {
-  success?: boolean;
   error?: string;
+  success?: boolean;
 }
 
 function SubmitButton() {

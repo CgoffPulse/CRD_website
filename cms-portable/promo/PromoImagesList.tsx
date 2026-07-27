@@ -11,8 +11,8 @@ import { EditPromoDialog } from "./EditPromoDialog";
 
 interface PromoImagesListProps {
   images: PromoImage[];
-  linkUrl?: string | null;
   linkText?: string | null;
+  linkUrl?: string | null;
 }
 
 export function PromoImagesList({

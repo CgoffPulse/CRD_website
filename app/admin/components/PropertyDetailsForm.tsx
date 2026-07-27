@@ -10,10 +10,10 @@ import type {
 } from "../types/listings";
 
 interface PropertyDetailsFormProps {
-  type: "residential" | "commercial";
   defaultValue?: ResidentialPropertyDetails | CommercialPropertyDetails;
-  onChange?: (json: string) => void;
   name?: string;
+  onChange?: (json: string) => void;
+  type: "residential" | "commercial";
 }
 
 export function PropertyDetailsForm({
@@ -943,9 +943,9 @@ export function PropertyDetailsForm({
                         ...details,
                         specialConditions: value,
                         specialConditionsOther:
-                          value !== "Other"
-                            ? ""
-                            : details.specialConditionsOther,
+                          value === "Other"
+                            ? details.specialConditionsOther
+                            : "",
                       });
                     }}
                     options={["None", "Other"]}
@@ -1340,9 +1340,9 @@ export function PropertyDetailsForm({
                         ...commercialDetails,
                         specialConditions: value,
                         specialConditionsOther:
-                          value !== "Other"
-                            ? ""
-                            : commercialDetails.specialConditionsOther,
+                          value === "Other"
+                            ? commercialDetails.specialConditionsOther
+                            : "",
                       });
                     }}
                     options={["None", "Other"]}

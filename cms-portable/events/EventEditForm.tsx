@@ -37,9 +37,9 @@ const eventEditSchema = z.object({
 });
 
 interface UpdateState {
-  success?: boolean;
   error?: string;
   eventId?: string;
+  success?: boolean;
 }
 
 // React 19 pattern: useFormStatus in child component
@@ -53,10 +53,10 @@ function SubmitButton() {
 }
 
 interface EventEditFormProps {
-  event: EventPoster;
   allEvents: EventPoster[];
-  open: boolean;
+  event: EventPoster;
   onOpenChange: (open: boolean) => void;
+  open: boolean;
 }
 
 export function EventEditForm({

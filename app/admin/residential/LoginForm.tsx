@@ -16,8 +16,8 @@ import { Label } from "@/components/ui/label";
 import { login } from "../actions/residentialListings";
 
 interface LoginState {
-  success?: boolean;
   error?: string;
+  success?: boolean;
 }
 
 function SubmitButton() {

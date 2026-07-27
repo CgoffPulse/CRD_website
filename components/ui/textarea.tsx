@@ -2,11 +2,7 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
-function Textarea({
-  className,
-  ref,
-  ...props
-}: ComponentProps<"textarea">) {
+function Textarea({ className, ref, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       className={cn(

@@ -41,9 +41,9 @@ const eventUploadSchema = z.object({
 });
 
 interface UploadState {
-  success?: boolean;
   error?: string;
   eventId?: string;
+  success?: boolean;
 }
 
 // React 19 pattern: useFormStatus in child component

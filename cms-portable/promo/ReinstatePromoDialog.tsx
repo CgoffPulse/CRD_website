@@ -19,8 +19,8 @@ import type { PromoImage } from "../actions/promoPopup";
 import { reinstatePromoImage } from "../actions/promoPopup";
 
 interface ReinstateState {
-  success?: boolean;
   error?: string;
+  success?: boolean;
 }
 
 // React 19 pattern: useFormStatus in child component
@@ -34,10 +34,10 @@ function SubmitButton() {
 }
 
 interface ReinstatePromoDialogProps {
-  imageId: string;
   image: PromoImage | undefined;
-  open: boolean;
+  imageId: string;
   onOpenChange: (open: boolean) => void;
+  open: boolean;
 }
 
 export function ReinstatePromoDialog({
@@ -123,7 +123,7 @@ export function ReinstatePromoDialog({
               />
               <p className="text-muted-foreground text-xs">
                 This promo will be active for {durationDays} day
-                {durationDays !== 1 ? "s" : ""} and will automatically expire.
+                {durationDays === 1 ? "" : "s"} and will automatically expire.
               </p>
             </div>
             {state.error && (

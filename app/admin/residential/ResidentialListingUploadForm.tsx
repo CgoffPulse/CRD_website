@@ -26,9 +26,9 @@ import { createResidentialListing } from "../actions/residentialListings";
 import { PropertyDetailsForm } from "../components/PropertyDetailsForm";
 
 interface UploadState {
-  success?: boolean;
   error?: string;
   listingId?: string;
+  success?: boolean;
 }
 
 interface OptimisticListing {

@@ -19,8 +19,8 @@ import type { PromoImage } from "../actions/promoPopup";
 import { updatePromoImage } from "../actions/promoPopup";
 
 interface UpdateState {
-  success?: boolean;
   error?: string;
+  success?: boolean;
 }
 
 // React 19 pattern: useFormStatus in child component
@@ -34,12 +34,12 @@ function SubmitButton() {
 }
 
 interface EditPromoDialogProps {
-  imageId: string;
   image: PromoImage | undefined;
-  linkUrl?: string | null;
+  imageId: string;
   linkText?: string | null;
-  open: boolean;
+  linkUrl?: string | null;
   onOpenChange: (open: boolean) => void;
+  open: boolean;
 }
 
 export function EditPromoDialog({
