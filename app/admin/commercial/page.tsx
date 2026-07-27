@@ -48,6 +48,13 @@ async function AuthenticatedContent() {
             >
               <a href="/admin/residential">Residential Listings CMS</a>
             </Button>
+            <Button
+              asChild
+              className="cursor-pointer transition-colors hover:bg-black hover:text-white"
+              variant="outline"
+            >
+              <a href="/admin/changelog">Changelog</a>
+            </Button>
             <form
               action={async () => {
                 "use server";

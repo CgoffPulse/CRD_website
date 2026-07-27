@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "prod": "vercel --prod",
+    "prod": "bunx vercel --prod",
     "start": "next start",
     "test": "bun test",
     "lint": "biome lint .",
@@ -18,7 +18,9 @@
     "format": "biome format --write .",
     "check": "biome check .",
     "check:fix": "biome check --write .",
-    "upload-videos": "node scripts/upload-videos.js"
+    "upload-videos": "node scripts/upload-videos.js",
+    "web": "bun run build",
+    "preview": "bunx vercel"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",

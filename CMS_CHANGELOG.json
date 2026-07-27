@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "title": "CMS Changelog",
+  "entries": [
+    {
+      "id": "2026-07-24-crd-new-admin-changelog",
+      "date": "2026-07-24",
+      "kind": "release",
+      "title": "Operator changelog added to Admin",
+      "summary": "Authenticated Residential and Commercial administrators can review operational updates from the existing admin navigation.",
+      "changes": [
+        "Added `/admin/changelog` to the Residential and Commercial admin areas.",
+        "Protected the changelog with the existing `verifyAuth` check."
+      ]
+    },
+    {
+      "id": "2026-05-03-listing-detail-resilience",
+      "date": "2026-05-03",
+      "kind": "backfill",
+      "title": "Listing detail updates became more resilient",
+      "summary": "Commercial and residential edits are less likely to discard existing facts and features when structured form data is malformed.",
+      "changes": [
+        "Kept existing property details when an update payload could not be parsed.",
+        "Applied structured property-detail checks consistently to newly created and updated listings."
+      ]
+    },
+    {
+      "id": "2026-01-15-complete-property-listing-workflows",
+      "date": "2026-01-15",
+      "version": "1.0",
+      "kind": "backfill",
+      "title": "Property listing workflows became complete",
+      "summary": "Authenticated operators could manage detailed commercial and residential listings without editing repository data by hand.",
+      "changes": [
+        "Added structured facts and features, ordered key-feature templates, MLS details, listing agents, and gallery-image management.",
+        "Added listing previews, bulk JSON import, and generated test listings for operational review.",
+        "Changed regular listing removal to an archive workflow with archived-record visibility; residential listings could also be restored directly.",
+        "Added a consolidated CMS guide for the commercial and residential workflows."
+      ]
+    },
+    {
+      "id": "2026-01-14-authenticated-listing-management",
+      "date": "2026-01-14",
+      "kind": "backfill",
+      "title": "Authenticated listing management was introduced",
+      "summary": "The first CMS workflow replaced hand-edited property data with protected commercial and residential administration.",
+      "changes": [
+        "Added password-protected commercial and residential management pages.",
+        "Added creation, editing, image upload, listing review, and removal controls.",
+        "Persisted listing changes through the repository-backed development store and production media storage."
+      ]
+    }
+  ]
+}
