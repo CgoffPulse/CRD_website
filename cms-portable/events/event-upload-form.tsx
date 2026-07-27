@@ -317,7 +317,7 @@ export function EventUploadForm() {
             </Label>
             <div
               {...getRootProps()}
-              className={`rounded-lg border-2 border-dashed p-8 text-center transition-all duration-200 ${isDragActive ? "scale-[1.02] border-primary bg-primary/10" : "border-muted-foreground/25"}cursor-pointer hover:border-primary/50 hover:bg-muted/50`}
+              className={`rounded-lg border-2 border-dashed p-8 text-center transition-all duration-200 ${isDragActive ? "scale-[1.02] border-primary bg-primary/10" : "border-muted-foreground/25"} cursor-pointer hover:border-primary/50 hover:bg-muted/50`}
             >
               <input
                 {...getInputProps({

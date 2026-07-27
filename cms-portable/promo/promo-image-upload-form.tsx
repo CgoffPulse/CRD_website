@@ -220,7 +220,7 @@ export function PromoImageUploadForm() {
             />
             <button
               aria-label="Upload image file"
-              className={`block w-full rounded-lg border-2 border-dashed p-8 text-center transition-all duration-200 ${isDragging ? "scale-[1.02] border-primary bg-primary/10" : "border-muted-foreground/25"}cursor-pointer hover:border-primary/50 hover:bg-muted/50`}
+              className={`block w-full rounded-lg border-2 border-dashed p-8 text-center transition-all duration-200 ${isDragging ? "scale-[1.02] border-primary bg-primary/10" : "border-muted-foreground/25"} cursor-pointer hover:border-primary/50 hover:bg-muted/50`}
               onClick={() => {
                 fileInputRef.current?.click();
               }}
